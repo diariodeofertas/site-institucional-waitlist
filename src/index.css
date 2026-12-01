@@ -1,0 +1,585 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+   Clean Clinic Style — design system
+
+   Valores extraídos do BoardUI (templates/dashboard e templates/medical-profile):
+   página branca, cartões cinza neutral-100 sem borda e raio 16, tiles internos
+   brancos com raio 10 e sombra de 1px, controles brancos com borda e shadow-xs,
+   Inter sem tracking negativo, corpo 14/20, título 24/34, legenda 12/16.
+
+   Diário de Ofertas (nov/2026): no tema claro, o cinza do cartão ficou mais
+   escuro que o do kit (#ededed em vez de #f7f7f7) e o tile ganhou um contorno
+   de 1px — em alguns monitores o cinza claro sumia contra o branco dos tiles.
+
+   Regra de cor: --money (verde) é reservado a dinheiro/resultado financeiro.
+   Ação e navegação usam --primary (azul em degradê). Nunca invente cor nova:
+   use os tokens abaixo pelas classes do Tailwind (bg-surface, text-muted…).
+--------------------------------------------------------------------------- */
+
+:root {
+  /* superfícies (nomes do BoardUI entre parênteses) */
+  --bg: #ffffff; /* background-full */
+  --surface: #ededed; /* o cartão (o kit usa #f7f7f7; mais escuro para destacar os tiles brancos) */
+  --surface-2: #ffffff; /* background-inner-default — o tile dentro do cartão */
+  --surface-3: #e0e0e0; /* busca, trilha de gráfico */
+  --surface-hover: #e0e0e0;
+  --control: #ffffff; /* background-primary-default — input, select, botão */
+  --control-hover: #f5f5f5;
+
+  --border: #e0e0e0; /* separadores e bordas de controle */
+  --border-strong: #cccccc;
+  --border-white: #ffffff; /* border-button-white (contorno da sidebar) */
+
+  --fg: #0a0a0a; /* text-primary */
+  --muted: #666666; /* texto secundário (um pouco mais escuro que o do kit, para ler em qualquer monitor) */
+  --faint: #949494;
+  --placeholder: #949494;
+
+  /* ação: no site, o primário claro é o azul-marinho da marca (o painel usa o azul do kit) */
+  --primary: #003ea8;
+  --primary-hover: #002471;
+  --primary-light: #1450c4;
+  --primary-fg: #ffffff;
+  --primary-soft: #dce6fb;
+  --primary-gradient: linear-gradient(to bottom, #0a47b8, #002f8a);
+
+  /* marca (tirada da logo, as mesmas do app do consumidor): não mudam com o tema */
+  --brand: #002471; /* azul-marinho */
+  --brand-deep: #001444; /* fundo das faixas escuras */
+  --brand-mid: #0a3aa0; /* brilho nas faixas escuras */
+  --brand-fg: #ffffff; /* texto sobre o azul */
+  --brand-muted: #b6c6ea; /* texto secundário sobre o azul */
+  --brand-line: rgb(255 255 255 / 0.14); /* fio sobre o azul */
+  --sun: #ffc702; /* amarelo */
+  --sun-deep: #f58a00; /* laranja do rastro do carrinho */
+  --sun-ink: #001952; /* texto sobre o amarelo */
+  --sale: #e11428; /* vermelho da etiqueta de desconto */
+  --sale-fg: #ffffff;
+  --brand-tint: #f3f6fd; /* faixa clara azulada */
+
+  /* dinheiro — emerald do BoardUI */
+  --money: #00bb7f; /* emerald-500 */
+  --money-strong: #009767; /* emerald-600 */
+  --money-soft: #d0fae5; /* emerald-100 */
+
+  /* semânticas */
+  --amber: #dd7400; /* amber-600 */
+  --amber-soft: #ffd7a8; /* orange-200 */
+  --red: #e70044; /* rose-600 */
+  --red-soft: #ffccd3; /* rose-200 */
+  --blue: #193cb8; /* blue-800 — texto de status azul */
+  --blue-soft: #bedbff; /* blue-200 */
+  --purple: #9810fa; /* purple-600 */
+  --purple-soft: #f3e8ff; /* purple-100 */
+  --yellow: #874b00; /* yellow-800 */
+  --yellow-soft: #fff085; /* yellow-200 */
+  --lime: #3d6300; /* lime-800 */
+  --lime-soft: #d8f999; /* lime-200 */
+  --cyan: #005f78; /* cyan-800 */
+  --cyan-soft: #a2f4fd; /* cyan-200 */
+
+  /* gráficos (chart-1..9 do BoardUI) */
+  --chart-teal: #00d3bd;
+  --chart-lime: #9de500;
+  --chart-pink: #fb64b6;
+  --chart-sky: #00bcfe;
+  --chart-purple: #c07eff;
+  --chart-blue: #3392ff;
+  --chart-emerald: #00d294;
+  --chart-yellow: #fac800;
+  --chart-indigo: #7d87ff;
+  --chart-track: #e0e0e0;
+  --chart-neutral: #cccccc;
+
+  --avatar-bg: #d4d4d4;
+  --avatar-fg: #666666;
+  --kbd-bg: #e0e0e0;
+  --overlay: rgb(10 10 10 / 0.35);
+
+  /* sombras: o tile ganhou um contorno de 1px para não se misturar com o cartão */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-card: 0 0 0 1px rgb(0 0 0 / 0.05), 0 1px 2px 0 rgb(0 0 0 / 0.06);
+  --shadow-dropdown: 0 1px 1px 0 rgb(0 0 0 / 0.04), 0 4px 4px 0 rgb(0 0 0 / 0.02);
+  --shadow-sidebar: 0 1px 0 0 rgb(0 0 0 / 0.02), 0 1px 12px 0 rgb(0 0 0 / 0.06), 0 0 1px 0 rgb(0 0 0 / 0.32);
+  --shadow-nav: 0 0 0 1px #3080ff, inset 0 1px 0 0 rgb(255 255 255 / 0.25);
+
+  /* raios */
+  --radius: 16px; /* cartão */
+  --radius-sm: 10px; /* tile, controle, botão */
+  --radius-xs: 6px; /* badge, ícone de KPI, item do segmented */
+}
+
+.dark {
+  --bg: #121212;
+  --surface: #171717;
+  --surface-2: #262626;
+  --surface-3: #262626;
+  --surface-hover: #262626;
+  --control: #262626;
+  --control-hover: #2e2e2e;
+
+  --border: #262626;
+  --border-strong: #404040;
+  --border-white: #27272a;
+
+  --fg: #fafafa;
+  --muted: #a1a1a1;
+  --faint: #737373;
+  --placeholder: #737373;
+
+  --primary: #3080ff;
+  --primary-hover: #155dfc;
+  --primary-light: #3392ff;
+  --primary-fg: #ffffff;
+  --primary-soft: #162456;
+  --primary-gradient: linear-gradient(to bottom, #3080ff, #155dfc);
+  --brand-tint: #151a26;
+
+  --money: #00d294;
+  --money-strong: #5ee9b5;
+  --money-soft: #002c22;
+
+  --amber: #f99c00;
+  --amber-soft: #3a2205;
+  --red: #ff2357;
+  --red-soft: #4d0218;
+  --blue: #90c5ff;
+  --blue-soft: #162456;
+  --purple: #d9b3ff;
+  --purple-soft: #3c0366;
+  --yellow: #edb200;
+  --yellow-soft: #432004;
+  --lime: #80cd00;
+  --lime-soft: #192e03;
+  --cyan: #00d2ef;
+  --cyan-soft: #053345;
+
+  --chart-track: #262626;
+  --chart-neutral: #404040;
+
+  --avatar-bg: #262626;
+  --avatar-fg: #a1a1a1;
+  --kbd-bg: #262626;
+  --overlay: rgb(0 0 0 / 0.6);
+
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.18);
+  --shadow-card: 0 1px 1px 0 rgb(0 0 0 / 0.14);
+  --shadow-dropdown: 0 1px 1px 0 rgb(0 0 0 / 0.14), 0 4px 4px 0 rgb(0 0 0 / 0.1);
+  --shadow-sidebar: 0 1px 0 0 rgb(0 0 0 / 0.1), 0 1px 12px 0 rgb(0 0 0 / 0.16), 0 0 1px 0 rgb(0 0 0 / 0.42);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-hover: var(--surface-hover);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-line-white: var(--border-white);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-light: var(--primary-light);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-mid: var(--brand-mid);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-line: var(--brand-line);
+  --color-brand-tint: var(--brand-tint);
+  --color-sun: var(--sun);
+  --color-sun-deep: var(--sun-deep);
+  --color-sun-ink: var(--sun-ink);
+  --color-sale: var(--sale);
+  --color-sale-fg: var(--sale-fg);
+  --color-money: var(--money);
+  --color-money-strong: var(--money-strong);
+  --color-money-soft: var(--money-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-purple: var(--purple);
+  --color-purple-soft: var(--purple-soft);
+  --color-yellow: var(--yellow);
+  --color-yellow-soft: var(--yellow-soft);
+  --color-lime: var(--lime);
+  --color-lime-soft: var(--lime-soft);
+  --color-cyan: var(--cyan);
+  --color-cyan-soft: var(--cyan-soft);
+  --color-overlay: var(--overlay);
+  --color-avatar: var(--avatar-bg);
+  --color-avatar-fg: var(--avatar-fg);
+  --color-kbd: var(--kbd-bg);
+  --radius-card: var(--radius);
+  --radius-tile: var(--radius-sm);
+  --radius-badge: var(--radius-xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-card: var(--shadow-card);
+  --shadow-dropdown: var(--shadow-dropdown);
+  --shadow-sidebar: var(--shadow-sidebar);
+  --shadow-nav: var(--shadow-nav);
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* títulos do site: a mesma família geométrica e pesada do logotipo */
+  --font-display: Montserrat, Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: var(--primary-soft);
+  }
+  ::placeholder {
+    color: var(--placeholder);
+  }
+}
+
+/* --------------------------- escala tipográfica --------------------------- */
+/* Os mesmos degraus do BoardUI. Sem tracking negativo em nenhum deles.       */
+
+@utility text-body {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+@utility text-body-2 {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+@utility text-caption {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.15px;
+}
+@utility text-caption-2 {
+  font-size: 11px;
+  line-height: 15px;
+  letter-spacing: 0.2px;
+}
+@utility text-headline {
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: 0;
+}
+@utility text-title-3 {
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: 0;
+}
+@utility text-title-2 {
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: 0;
+}
+@utility text-title-1 {
+  font-size: 24px;
+  line-height: 34px;
+  letter-spacing: 0;
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* rolagem discreta */
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+@utility scroll-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* fundo em degradê dos elementos "accent" do BoardUI (botão primário, item ativo, checkbox) */
+@utility bg-accent-gradient {
+  background-image: var(--primary-gradient);
+}
+
+/* ------------------------------- superfícies ------------------------------ */
+/* As receitas que se repetem no kit inteiro. Use direto no className:        */
+/*   <div className="tile p-3">…</div>                                        */
+
+/* branco dentro do cartão cinza: linha de lista, métrica, bloco interno */
+@utility tile {
+  @apply rounded-tile bg-surface-2 shadow-card;
+}
+
+/* controle branco com borda: botão secondary, chip, grupo de botões */
+@utility control {
+  @apply rounded-tile border border-line bg-control shadow-xs;
+}
+
+/* campo de formulário: o `control` + foco azul (vermelho com aria-invalid).
+   Funciona no próprio <input> e em caixas que têm um input dentro. */
+@utility field {
+  @apply rounded-tile border border-line bg-control text-body text-fg shadow-xs;
+  --field-ring: var(--primary);
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+  &:is([aria-invalid="true"], :has([aria-invalid="true"])) {
+    --field-ring: var(--red);
+    border-color: var(--red);
+  }
+  &:is(:focus, :focus-within) {
+    outline: none;
+    border-color: var(--field-ring);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--field-ring) 20%, transparent);
+  }
+  &:is(:disabled, :has(:disabled)) {
+    background: var(--surface);
+    color: var(--faint);
+    box-shadow: none;
+  }
+}
+
+/* painel que flutua perto do gatilho: dropdown, popover, tooltip de gráfico */
+@utility floating {
+  @apply rounded-tile border border-line-white bg-surface-2 shadow-dropdown;
+}
+
+/* camada sobre a página: modal, drawer, ⌘K */
+@utility dialog {
+  @apply rounded-card border border-line-white bg-surface-2 shadow-sidebar;
+}
+
+/* anel de foco do teclado — todo elemento clicável que não é Button/input */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes rc-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rc-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  60% {
+    transform: scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes rc-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rc-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rc-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@utility animate-slide-in-left {
+  animation: rc-slide-in-left 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-sheet-up {
+  animation: rc-sheet-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-fade-up {
+  animation: rc-fade-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility animate-pop {
+  animation: rc-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility animate-slide-in {
+  animation: rc-slide-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rc-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes rc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* esqueleto de carregamento: trilha cinza com brilho passando */
+@utility animate-shimmer {
+  background-image: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-hover) 40%, var(--control-hover) 50%, var(--surface-3) 60%);
+  background-size: 200% 100%;
+  animation: rc-shimmer 1.4s linear infinite;
+}
+@utility animate-spin-slow {
+  animation: rc-spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------ só do site -------------------------------- */
+
+html {
+  scroll-behavior: smooth;
+  /* as âncoras param abaixo do cabeçalho fixo */
+  scroll-padding-top: 72px;
+}
+
+/* títulos de seção e do hero: Montserrat pesada, como o logotipo */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+/* a palavra em destaque do título: itálico do "Ofertas" do logotipo, com o traço amarelo embaixo */
+@utility marca-traco {
+  font-style: italic;
+  white-space: nowrap;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M2 11C70 3 190 1 298 6c-80-1-190 1-296 8z' fill='%23ffc702'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  /* logo abaixo da linha de base, sem encostar na linha de texto de baixo */
+  background-position: 0 calc(100% - 0.11em);
+  background-size: 100% 0.13em;
+}
+
+/* o rastro do carrinho do logotipo: barras arredondadas, do amarelo ao laranja */
+@utility rastro {
+  border-radius: 999px;
+  background-image: linear-gradient(to right, var(--sun), var(--sun-deep));
+}
+
+/* faixa escura da marca (hero, app, chamada final) */
+@utility faixa-marca {
+  background-color: var(--brand-deep);
+  background-image:
+    radial-gradient(ellipse 70% 60% at 85% 0%, color-mix(in srgb, var(--brand-mid) 70%, transparent), transparent 70%),
+    linear-gradient(to bottom, var(--brand), var(--brand-deep));
+  color: var(--brand-fg);
+}
+
+/* quiz da lista de espera: a pergunta seguinte entra por baixo; ao voltar, por cima */
+@keyframes sq-frente {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sq-volta {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@utility animate-quiz-frente {
+  animation: sq-frente 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility animate-quiz-volta {
+  animation: sq-volta 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* entrada do hero: o texto sobe, o palco chega logo depois */
+@keyframes hero-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@utility animate-hero {
+  animation: hero-sobe 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

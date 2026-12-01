@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Diário de Ofertas para lojistas · O encarte da sua loja no celular do cliente</title>
+    <meta
+      name="description"
+      content="Anuncie as ofertas da sua loja no app que o consumidor da sua cidade usa para comparar preços. Sem mensalidade: você paga pelos produtos que anuncia e acompanha o resultado. Entre na lista de espera."
+    />
+    <link rel="canonical" href="https://lojista.diariodeofertas.com.br/" />
+    <meta name="theme-color" content="#002471" />
+    <meta property="og:title" content="Diário de Ofertas para lojistas" />
+    <meta property="og:description" content="O encarte da sua loja, todo dia no celular do cliente. Sem mensalidade. Entre na lista de espera." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://lojista.diariodeofertas.com.br/" />
+    <meta property="og:image" content="https://lojista.diariodeofertas.com.br/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/marca/favicon.png" />
+    <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:ital,wght@0,800;1,800&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script>
+      /* aplica o tema salvo antes da primeira pintura (sem piscar branco no escuro) */
+      try {
+        if (localStorage.getItem("proto-theme") === "dark") {
+          document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = "dark";
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
