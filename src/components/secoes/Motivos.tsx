@@ -1,24 +1,22 @@
 import { ChartColumn, MapPinned, RefreshCw, Smartphone } from "lucide-react";
 import { IMG } from "@/conteudo/imagens";
 import { MOTIVOS } from "@/conteudo/site";
-import { Container, Foto, Rastro, TituloSecao } from "@/components/base";
+import { Container, Rastro, TituloSecao } from "@/components/base";
 
-/* Por que anunciar: a foto de quem compra e os quatro motivos (conteudo/site.ts). */
+/* Por que anunciar: os quatro motivos (conteudo/site.ts) e a foto de quem
+   compra. No celular o texto vem primeiro e a foto fecha a seção, em faixa
+   deitada: o hero acabou de mostrar uma foto, e duas seguidas pesam. No
+   computador a foto fica ao lado, em pé. */
 
 const ICONE = { celular: Smartphone, "na-hora": RefreshCw, resultado: ChartColumn, loja: MapPinned } as const;
 
 export function Motivos() {
   return (
     <section id="motivos" className="py-16 sm:py-24">
-      <Container className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="relative mx-auto w-full max-w-[460px] pb-5 pl-5 lg:col-span-5 lg:max-w-none">
-          <Rastro className="absolute bottom-0 left-0 h-16 w-28 items-start" />
-          <Foto src={IMG.cliente} alt="Cliente escolhendo produtos com o carrinho, num corredor de supermercado" className="relative aspect-[4/5] w-full rounded-card" />
-        </div>
-
-        <div className="lg:col-span-7">
+      <Container className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:order-2 lg:col-span-7">
           <TituloSecao rotulo="Por que anunciar" titulo="O encarte de papel acaba no lixo. O do celular vai com o cliente até a loja." />
-          <ul className="mt-9 grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2">
+          <ul className="mt-8 grid grid-cols-1 gap-x-8 gap-y-6 sm:mt-9 sm:grid-cols-2 sm:gap-y-7">
             {MOTIVOS.map((m) => {
               const Icone = ICONE[m.id];
               return (
@@ -34,6 +32,20 @@ export function Motivos() {
               );
             })}
           </ul>
+        </div>
+
+        <div className="relative mx-auto w-full pb-4 pl-4 sm:max-w-[460px] sm:pb-5 sm:pl-5 lg:order-1 lg:col-span-5 lg:max-w-none">
+          <Rastro className="absolute bottom-0 left-0 h-14 w-24 items-start sm:h-16 sm:w-28" />
+          <picture className="relative block overflow-hidden rounded-card bg-surface-3">
+            <source media="(max-width: 639.98px)" srcSet={IMG.clienteLargo} />
+            <img
+              src={IMG.cliente}
+              alt="Cliente escolhendo produtos com o carrinho, num corredor de supermercado"
+              loading="lazy"
+              decoding="async"
+              className="block aspect-[3/2] w-full object-cover sm:aspect-[4/5]"
+            />
+          </picture>
         </div>
       </Container>
     </section>

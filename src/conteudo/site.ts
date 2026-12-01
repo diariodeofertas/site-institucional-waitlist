@@ -65,22 +65,16 @@ export const PASSOS = [
     n: "1",
     titulo: "Cadastre a rede",
     texto: "CNPJ, lojas, endereço e horário. Nossa equipe confere os dados e libera o painel.",
-    print: "painel-rede",
-    alt: "Tela Minha rede do painel, com os dados da rede e as lojas",
   },
   {
     n: "2",
     titulo: "Monte a campanha",
     texto: "Escolha os produtos no catálogo, ponha o preço da oferta e marque os dias e as lojas.",
-    print: "painel-nova-campanha",
-    alt: "Tela Nova campanha do painel, com o catálogo de produtos e os preços da oferta",
   },
   {
     n: "3",
     titulo: "Acompanhe o resultado",
     texto: "A campanha entra no app na data marcada e você vê os números de cada produto.",
-    print: "painel-desempenho",
-    alt: "Tela Desempenho do painel, com visualizações, cliques e adições em listas",
   },
 ] as const;
 
@@ -88,52 +82,37 @@ export const PASSOS = [
 
 export type IdRecurso = "campanha" | "precos" | "desempenho" | "destaques" | "lojas";
 
-/** os recursos do painel, cada um com o print da tela (public/prints, gerados por `pnpm prints`) */
-export const RECURSOS: Array<{ id: IdRecurso; aba: string; titulo: string; texto: string; itens: string[]; print: string; alt: string }> = [
+/** os recursos do painel, em texto (o site não mostra telas da plataforma) */
+export const RECURSOS: Array<{ id: IdRecurso; titulo: string; texto: string; itens: string[] }> = [
   {
     id: "campanha",
-    aba: "Campanha",
     titulo: "Uma semana de ofertas pronta em minutos",
     texto: "O catálogo já vem com nome, embalagem e foto. Você só escolhe os produtos e põe o preço.",
     itens: ["Catálogo verificado pela nossa equipe, com foto", "Importe a planilha ou cole os códigos de barras", "Comece da campanha da semana passada"],
-    print: "painel-nova-campanha",
-    alt: "Nova campanha: catálogo de produtos à esquerda e os produtos escolhidos, com preço, à direita",
   },
   {
     id: "precos",
-    aba: "Preço e estoque",
     titulo: "Ajuste a oferta com a campanha no ar",
     texto: "Preço, texto e estoque mudam na hora, sem refazer a campanha e sem pagar de novo.",
     itens: ["Clique no preço para ajustar", "Acabou o estoque? Desligue o produto e ele sai do app", "Pause, prorrogue ou inclua produtos quando quiser"],
-    print: "painel-campanha",
-    alt: "Campanha no ar: lista de produtos com preço normal, preço da oferta, desconto e visualizações",
   },
   {
     id: "desempenho",
-    aba: "Desempenho",
     titulo: "Os números de cada produto",
     texto: "Veja o caminho do cliente: quem viu a oferta, quem abriu e quem pôs na lista de compras.",
     itens: ["Visualizações, cliques e adições em listas", "Os produtos mais vistos de cada campanha", "Quanto custou cada visualização"],
-    print: "painel-desempenho",
-    alt: "Desempenho: visualizações, cliques, adições em listas e os produtos mais vistos",
   },
   {
     id: "destaques",
-    aba: "Destaques",
     titulo: "Sua rede no topo do app",
     texto: "O banner e a vitrine ficam na primeira tela que o consumidor da cidade vê.",
     itens: ["Banner com a arte da sua rede", "Vitrine com os produtos que você escolher", "Vagas por dia em cada cidade, reservadas no calendário"],
-    print: "painel-destaques",
-    alt: "Destaques: calendário com as vagas de banner por dia e a vitrine de produtos",
   },
   {
     id: "lojas",
-    aba: "Lojas e equipe",
     titulo: "Uma conta para a rede inteira",
     texto: "Cada campanha vale nas lojas que você marcar, e cada pessoa enxerga só as lojas em que atua.",
     itens: ["Quantas lojas a rede tiver, na mesma conta", "Usuários por loja, do jeito que a franquia precisa", "Endereço, horário e logo de cada loja"],
-    print: "painel-usuarios",
-    alt: "Usuários da rede: quem acessa o painel e em quais lojas cada pessoa atua",
   },
 ];
 
@@ -205,27 +184,6 @@ export function custoCampanha(produtos: number, dias: number, lojas: number) {
   const faixa = faixaDe(produtos);
   const total = centavos(produtos * dias * faixa.tarifa * lojas);
   return { faixa, total, porDia: centavos(total / dias), cheio: centavos(produtos * dias * PRECOS.produto * lojas) };
-}
-
-/**
- * As etiquetas de gôndola do hero: o preço de anunciar, escrito como a loja
- * escreve o preço dela. Saem de PRECOS; a de produto mostra a tarifa cheia
- * ("de") e a da última faixa da tabela ("por").
- */
-export function etiquetasDoHero() {
-  const ultima = PRECOS.faixas[PRECOS.faixas.length - 1];
-  return [
-    { id: "lista", nome: "Entrar na lista de espera", por: 0, nota: "Leva menos de 1 minuto" },
-    { id: "mensalidade", nome: "Mensalidade", por: 0, nota: "Você só paga quando anuncia" },
-    {
-      id: "produto",
-      nome: "Cada produto, por dia",
-      de: PRECOS.produto,
-      por: faixaDe(ultima.de).tarifa,
-      nota: `Por loja, com mais de ${ultima.de - 1} produtos na campanha`,
-      oferta: true,
-    },
-  ];
 }
 
 /* --------------------------------- dúvidas --------------------------------- */

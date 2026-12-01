@@ -9,7 +9,7 @@ import "./index.css";
 /* A página e, por cima dela, o quiz da lista de espera (/lista-de-espera). */
 function App() {
   const listaAberta = useListaAberta();
-  /* quem chega direto pelo link do quiz só carrega a página (prints, fotos) se fechar o quiz */
+  /* quem chega direto pelo link do quiz só carrega a página (as fotos) se fechar o quiz */
   const [comPagina, setComPagina] = useState(!listaAberta);
   useEffect(() => {
     if (!listaAberta) setComPagina(true);

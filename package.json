@@ -11,8 +11,7 @@
     "start": "node api/dist/index.js",
     "preview": "vite preview",
     "typecheck": "tsc -b && tsc -p api --noEmit",
-    "testar:api": "tsx scripts/testar-api.ts",
-    "prints": "node scripts/prints-plataforma.mjs"
+    "testar:api": "tsx scripts/testar-api.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.5",

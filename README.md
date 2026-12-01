@@ -4,6 +4,8 @@ Site de uma página que apresenta o **Diário de Ofertas** para quem anuncia (su
 
 Segue o molde do site institucional do Seja Seu Guia (`clientes/clayton-ari/demo/clayton-ari-meu-guia-site`): React 19 + Vite 7 + TypeScript + Tailwind v4, kit de componentes copiado do app e a lista de espera num quiz que grava em PostgreSQL por uma API Hono. Aqui o kit é o **Clean Clinic** do B2B do protótipo (`../diario-de-ofertas-prototipo/src/b2b`), com as cores da marca por cima.
 
+**As imagens são só fotos do Unsplash.** O site não mostra telas da plataforma em lugar nenhum, nem do app do consumidor nem do painel da rede (decisão de 01/12/2026).
+
 ## Como rodar
 
 ```bash
@@ -14,17 +16,16 @@ pnpm db:local       # Postgres em memória (para a API local, sem instalar nada)
 pnpm dev:api        # API Hono da lista de espera em http://localhost:8788 (lê o .env.local)
 pnpm start          # depois do build: o servidor de produção (site + API), como no Railway
 pnpm testar:api     # testa a API contra um Postgres em memória
-pnpm prints         # tira de novo os prints da plataforma (precisa do protótipo rodando)
 ```
 
 Sem configuração, a lista de espera roda em **modo demonstração** (guarda no `localStorage` do navegador, com um aviso no quiz durante o `pnpm dev`). Em produção as inscrições vão para um **PostgreSQL** por uma **API Hono** (`api/`), no mesmo servidor do site, tudo no **Railway**. Passo a passo do deploy e do desenvolvimento em [`docs/LISTA-DE-ESPERA.md`](docs/LISTA-DE-ESPERA.md); variáveis em `.env.example`.
 
 ## O que tem na página
 
-1. **Hero**: "O encarte da sua loja, todo dia no celular do cliente", centrado, e embaixo a gôndola: a foto do lojista com três etiquetas de preço penduradas, que dizem quanto custa anunciar (lista de espera R$ 0,00, mensalidade R$ 0,00, cada produto por dia de R$ 0,33 por R$ 0,17).
+1. **Hero**: "O encarte da sua loja, todo dia no celular do cliente", centrado, e embaixo a foto do lojista em faixa larga. Sem print e sem preço.
 2. **Por que anunciar**: quatro motivos, com a foto de quem compra.
-3. **Como funciona**: cadastre a rede, monte a campanha, acompanhe o resultado. Cada passo com um recorte da tela.
-4. **O painel**: cinco abas (campanha, preço e estoque, desempenho, destaques, lojas e equipe), cada uma com o print da tela.
+3. **Como funciona**: cadastre a rede, monte a campanha, acompanhe o resultado. Só número, título e texto, sem imagem.
+4. **O painel**: os cinco recursos em texto (campanha, preço e estoque, desempenho, destaques, lojas e equipe), ao lado de uma foto.
 5. **O app**: o caminho do consumidor até a loja, em quatro paradas (sem telas do app).
 6. **Quanto custa**: a tabela progressiva e uma calculadora (produtos × dias × tarifa × lojas), mais o preço do banner e da vitrine.
 7. **Lista de espera**, **Dúvidas**, chamada final e rodapé.
@@ -37,14 +38,13 @@ Todo botão da lista chama `irParaLista()`. Os cartões de segmento da seção d
 
 ```
 src/
-  conteudo/        textos, preços e dúvidas (site.ts), perguntas do quiz (lista-espera.ts), fotos e prints (imagens.ts)
+  conteudo/        textos, preços e dúvidas (site.ts), perguntas do quiz (lista-espera.ts), fotos (imagens.ts)
   lib/             lista-espera.ts (para onde vão as inscrições), rota-lista.ts (o endereço do quiz e irParaLista()),
-                   validar.ts, tela.ts (celular ou não); format/hooks copiados do protótipo
+                   validar.ts; format/hooks copiados do protótipo
   components/
     ui/ charts/    o kit Clean Clinic do protótipo, copiado sem alteração
     secoes/        uma seção por arquivo, montadas em pages/Inicio.tsx
     lista/         QuizListaEspera.tsx: o quiz (boas-vindas, perguntas, confirmação), montado em main.tsx
-    Molduras.tsx   Janela e Celular: as molduras dos prints
     base.tsx       Container, TituloSecao, Foto, BotaoSol, Rastro
     layout.tsx     Logotipo, Marca, ThemeToggle
 api/               servidor Hono: a API da lista de espera (/api) e o site compilado (dist/) no mesmo endereço
@@ -52,27 +52,12 @@ api/               servidor Hono: a API da lista de espera (/api) e o site compi
   sql/             a tabela lista_espera (roda sozinha a cada subida)
 public/
   marca/           logos e ícones (cópias de ../diario-de-ofertas-prototipo/public/brand)
-  prints/          telas do painel da rede (geradas por `pnpm prints`)
   og.jpg           imagem de compartilhamento (gerada por `node scripts/og.mjs`)
 railway.json       build, start e healthcheck do Railway
-scripts/           prints-plataforma.mjs, og.mjs, shot.mjs (capturas), e2e-lista.mjs (teste do quiz),
+scripts/           og.mjs, shot.mjs (capturas), e2e-lista.mjs (teste do quiz),
                    testar-api.ts, db-local.mjs (Postgres em memória)
 docs/LISTA-DE-ESPERA.md
 ```
-
-## Prints da plataforma
-
-As telas que o site mostra são do **painel da rede** do protótipo, com os dados de exemplo dele. **O site não mostra telas do app do consumidor em lugar nenhum** (decisão de 01/12/2026): nada de print do app nem de moldura de aparelho no hero. Para tirar de novo (mudou uma tela, mudou o dado de exemplo):
-
-```bash
-# num terminal, no protótipo
-cd ../diario-de-ofertas-prototipo && pnpm dev      # http://localhost:5173
-# noutro, aqui
-pnpm prints                                        # todos
-pnpm prints painel-desempenho                      # só os que têm esse nome
-```
-
-Cada tela do painel sai em dois tamanhos, computador (`painel-x.webp`) e celular (`painel-x-cel.webp`): o site mostra a janela no computador e o aparelho no celular, para o texto da tela continuar legível em 390 px. Confira as imagens depois de gerar.
 
 ## Checagens
 

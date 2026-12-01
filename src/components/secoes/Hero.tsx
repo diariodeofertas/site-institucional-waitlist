@@ -1,56 +1,15 @@
 import { IMG } from "@/conteudo/imagens";
-import { MARCA, etiquetasDoHero } from "@/conteudo/site";
-import { brl, cn } from "@/lib/format";
+import { MARCA } from "@/conteudo/site";
 import { Button } from "@/components/ui";
 import { Container, rolarPara } from "@/components/base";
 import { irParaLista } from "@/lib/rota-lista";
 
 /* ---------------------------------------------------------------------------
-   Hero: a promessa, centrada, e embaixo a gôndola: a foto do lojista com a
-   régua de preço na borda de baixo e três etiquetas penduradas nela. As
-   etiquetas dizem quanto custa anunciar, escritas como a loja escreve o preço
-   dela (conteudo/site.ts → etiquetasDoHero, que sai de PRECOS).
+   Hero: a promessa, centrada, e embaixo a foto do lojista em faixa larga.
 
-   Sem print e sem moldura de aparelho aqui: as telas do painel ficam nas
-   seções de baixo.
+   Só foto do Unsplash: o site não mostra telas da plataforma em lugar nenhum.
+   Sem preço aqui também: a tabela fica na seção de preços.
 --------------------------------------------------------------------------- */
-
-const ETIQUETAS = etiquetasDoHero();
-
-/** preço como na etiqueta da gôndola: R$ pequeno, o inteiro grande, os centavos no alto */
-function Preco({ valor, oferta }: { valor: number; oferta?: boolean }) {
-  const [inteiro, centavos] = valor.toFixed(2).split(".");
-  return (
-    <p className={cn("display flex items-start text-[44px] leading-none num sm:text-[56px] lg:text-[64px]", oferta ? "text-sale" : "text-[#001952]")}>
-      <span className="mt-[0.42em] mr-1 text-[0.3em]">R$</span>
-      <span>{inteiro}</span>
-      <span className="mt-[0.1em] text-[0.48em]">,{centavos}</span>
-      <span className="sr-only"> ({brl(valor)})</span>
-    </p>
-  );
-}
-
-function Etiqueta({ e }: { e: (typeof ETIQUETAS)[number] }) {
-  return (
-    <li className="overflow-hidden rounded-t-[3px] rounded-b-[12px] bg-white shadow-[0_14px_28px_-16px_rgb(0_20_70/0.5),0_0_0_1px_rgb(0_20_70/0.08)]">
-      <p className="bg-sun px-4 py-2 text-body font-semibold text-sun-ink sm:px-5">{e.nome}</p>
-      <div className="flex items-end justify-between gap-4 px-4 pt-3 pb-4 sm:block sm:px-5 sm:pt-4 sm:pb-5">
-        <div>
-          {/* a linha do "de" existe nas três, para os preços ficarem na mesma altura */}
-          <p className="text-body-2 text-[#5b6478] max-sm:empty:hidden sm:min-h-[18px]">
-            {e.de !== undefined && (
-              <>
-                de <s className="num">{brl(e.de)}</s> por
-              </>
-            )}
-          </p>
-          <Preco valor={e.por} oferta={e.oferta} />
-        </div>
-        <p className="text-body-2 text-[#5b6478] max-sm:max-w-[46%] max-sm:text-right sm:mt-3 sm:text-body">{e.nota}</p>
-      </div>
-    </li>
-  );
-}
 
 export function Hero() {
   return (
@@ -83,26 +42,17 @@ export function Hero() {
           </div>
         </div>
 
-        {/* a gôndola: foto, régua de preço e as etiquetas penduradas */}
-        <div className="mt-10 animate-hero sm:mt-14" style={{ animationDelay: "140ms" }}>
-          <picture className="block overflow-hidden rounded-t-[20px] bg-surface-3">
-            <source media="(max-width: 639.98px)" srcSet={IMG.lojistaAlto} />
-            <img
-              src={IMG.lojistaLargo}
-              alt="Funcionário de um supermercado, de avental, levando uma caixa de tomates para o hortifruti"
-              width={1800}
-              height={780}
-              decoding="async"
-              className="block aspect-[900/760] w-full object-cover object-[50%_28%] sm:aspect-[1800/700] lg:aspect-[1800/580]"
-            />
-          </picture>
-          <div aria-hidden className="relative z-10 h-3.5 rounded-b-[5px] border-t border-white/80 bg-[#cdd5e4] shadow-[0_3px_6px_-2px_rgb(0_20_70/0.35)]" />
-          <ul aria-label="Quanto custa anunciar" className="-mt-1 grid grid-cols-1 gap-3 px-3 sm:grid-cols-3 sm:gap-5 sm:px-6 lg:gap-8 lg:px-14">
-            {ETIQUETAS.map((e) => (
-              <Etiqueta key={e.id} e={e} />
-            ))}
-          </ul>
-        </div>
+        <picture className="mt-10 block animate-hero overflow-hidden rounded-[20px] bg-surface-3 sm:mt-14" style={{ animationDelay: "140ms" }}>
+          <source media="(max-width: 639.98px)" srcSet={IMG.lojistaAlto} />
+          <img
+            src={IMG.lojistaLargo}
+            alt="Funcionário de um supermercado, de avental, levando uma caixa de tomates para o hortifruti"
+            width={1800}
+            height={780}
+            decoding="async"
+            className="block aspect-[900/760] w-full object-cover object-[50%_28%] sm:aspect-[1800/700] lg:aspect-[1800/580]"
+          />
+        </picture>
       </Container>
     </section>
   );

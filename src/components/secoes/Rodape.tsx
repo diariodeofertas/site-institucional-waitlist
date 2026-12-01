@@ -81,7 +81,7 @@ export function Rodape() {
         <span>
           © {ano} {MARCA}
         </span>
-        <span>Telas do painel com dados de exemplo · Fotos: Unsplash</span>
+        <span>Fotos: Unsplash</span>
       </Container>
     </footer>
   );

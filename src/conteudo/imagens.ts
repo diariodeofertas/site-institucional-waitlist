@@ -1,14 +1,13 @@
 /* ---------------------------------------------------------------------------
-   TODAS as imagens do site.
+   TODAS as imagens do site. Só fotos do Unsplash.
+
+   O site não mostra telas da plataforma em lugar nenhum: nem do app do
+   consumidor, nem do painel da rede (decisão do Fred, 01/12/2026). Nada de
+   print, de moldura de aparelho ou de tela desenhada.
 
    Fotos: Unsplash (images.unsplash.com, Licença Unsplash: uso comercial livre,
    sem atribuição obrigatória), validadas (HTTP 200) e conferidas visualmente.
    Nunca use source.unsplash.com (descontinuado).
-
-   Prints: telas de verdade do protótipo (painel da rede e app do consumidor),
-   em public/prints. Gere de novo com `pnpm prints` (scripts/prints-plataforma.mjs)
-   quando uma tela mudar. Cada tela do painel sai em dois tamanhos: computador
-   e celular (-cel), e o site mostra o que couber melhor na tela de quem vê.
 --------------------------------------------------------------------------- */
 
 const U = "https://images.unsplash.com/photo-";
@@ -22,25 +21,20 @@ export const IMG = {
   lojistaLargo: `${foto("1753354868590-81ed82047c4f", 1800, 780)}&crop=faces`,
   /** a mesma foto, mais alta, para o hero no celular */
   lojistaAlto: `${foto("1753354868590-81ed82047c4f", 900, 760)}&crop=faces`,
-  /** o mesmo funcionário arrumando a gôndola (boas-vindas do quiz) */
-  lojistaGondola: `${foto("1753354868577-39c8302a1a2b", 1200, 900)}&crop=faces`,
-  /** corredor comprido de supermercado, com as gôndolas cheias */
+  /** boas-vindas do quiz: o funcionário arrumando os produtos na gôndola */
+  lojistaGondola: `${foto("1753354868577-39c8302a1a2b", 1200, 750)}&crop=faces`,
+  /** o painel: lojista montando a campanha no computador */
+  computador: foto("1719937206140-c4b208c78aa7", 1100, 1100),
+  /** chamada final: corredor comprido de supermercado, com as gôndolas cheias */
   corredor: foto("1578916171728-46686eac8d58", 1600, 900),
-  /** cliente escolhendo produtos com o carrinho, num corredor de supermercado */
+  /** por que anunciar: cliente escolhendo produtos com o carrinho, num corredor de supermercado */
   cliente: foto("1739300293398-468ba82fd418", 1000, 1250),
+  /** a mesma foto, deitada, para o celular */
+  clienteLargo: `${foto("1739300293398-468ba82fd418", 900, 600)}&crop=faces`,
   /** segmento: supermercado (o mesmo corredor, mais fechado) */
   supermercado: foto("1578916171728-46686eac8d58", 900, 700),
   /** segmento: farmacêutica pegando um medicamento na prateleira */
   farmacia: foto("1580281657527-47f249e8f4df", 900, 700),
   /** segmento: loja de cosméticos, com os expositores cheios */
   cosmeticos: foto("1757800946096-b3f14edd6809", 900, 700),
-} as const;
-
-/** print do protótipo (public/prints); `cel` é a versão tirada na largura de celular */
-export const print = (nome: string, cel = false) => `/prints/${nome}${cel ? "-cel" : ""}.webp`;
-
-/** proporção dos prints (largura × altura da janela na captura) */
-export const PRINT = {
-  painel: { w: 1360, h: 850 },
-  celular: { w: 390, h: 800 },
 } as const;

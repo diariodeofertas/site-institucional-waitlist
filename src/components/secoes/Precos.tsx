@@ -83,7 +83,7 @@ export function Precos() {
             <p className="text-title-3 font-semibold text-fg">Simule uma campanha de produtos</p>
             <p className="mt-1 text-body text-muted">Arraste para ver quanto fica.</p>
 
-            <div className="mt-6 space-y-6">
+            <div className="mt-6 space-y-6 max-sm:space-y-7 max-sm:[&_input::-moz-range-thumb]:size-7 max-sm:[&_input::-webkit-slider-thumb]:size-7 max-sm:[&_input]:h-2">
               <Slider label="Produtos anunciados" value={produtos} onChange={setProdutos} min={5} max={200} step={5} display={plural(produtos, "produto", "produtos")} />
               <Slider label="Dias no ar" value={dias} onChange={setDias} min={1} max={30} display={plural(dias, "dia", "dias")} />
               <Slider label="Lojas em que a campanha vale" value={lojas} onChange={setLojas} min={1} max={20} display={plural(lojas, "loja", "lojas")} />
