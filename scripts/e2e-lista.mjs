@@ -69,6 +69,8 @@ async function loja({ segmento = "Supermercado", rede, lojas = "Uma loja", cidad
   await quiz.getByRole("radio", { name: new RegExp(lojas) }).click();
   await naPergunta("Em que cidade");
   await campo("cidade").fill(cidade);
+  /* o nome inteiro: o Enter escolhe a cidade da lista e já segue */
+  await quiz.getByRole("option").first().waitFor({ timeout: 4000 });
   await page.keyboard.press("Enter");
   await naPergunta("Como você divulga as ofertas hoje");
   await botao("Pular");
@@ -134,18 +136,45 @@ await passo("escolhas: letra avança; Voltar mostra a resposta marcada", async (
   await naPergunta("Em que cidade fica a maioria das lojas");
 });
 
-await passo("cidade: vazia é recusada; a sugestão preenche o campo e o Enter segue", async () => {
+await passo("cidade: vazia é recusada; digitar filtra as cidades e o Enter completa o nome", async () => {
+  const opcoes = quiz.getByRole("option");
   await page.keyboard.press("Enter");
   await quiz.getByText("Informe a cidade").waitFor({ timeout: 2000 });
-  await quiz.getByRole("button", { name: "Uberlândia", exact: true }).click();
-  esperar((await campo("cidade").inputValue()) === "Uberlândia", "campo não preenchido");
-  esperar((await focado()) === "quiz-cidade", `foco em ${await focado()}`);
+  esperar((await quiz.getByRole("button", { name: "Uberaba", exact: true }).count()) === 0, "os botões de cidade continuam na tela");
+  esperar((await quiz.getByText("abrem primeiro").count()) === 0, "a frase das cidades que abrem primeiro continua na tela");
+  await campo("cidade").pressSequentially("uberl");
+  await opcoes.first().waitFor({ timeout: 4000 });
+  const nomes = await opcoes.allTextContents();
+  esperar(nomes[0] === "UberlândiaMG", `sugestões: ${nomes}`);
   await foto("4-cidade.png");
+  /* texto pela metade: o Enter completa e fica na pergunta */
+  await page.keyboard.press("Enter");
+  esperar((await campo("cidade").inputValue()) === "Uberlândia - MG", `campo: ${await campo("cidade").inputValue()}`);
+  esperar((await opcoes.count()) === 0, "a lista continuou aberta");
+  esperar((await focado()) === "quiz-cidade", `foco em ${await focado()}`);
+  await naPergunta("Em que cidade fica a maioria das lojas");
+});
+
+await passo("cidade: sem acento também acha, o Esc fecha só a lista e o clique escolhe", async () => {
+  const opcoes = quiz.getByRole("option");
+  await campo("cidade").fill("sao joao del");
+  await opcoes.first().waitFor({ timeout: 4000 });
+  esperar((await opcoes.first().textContent()) === "São João del ReiMG", `sugestão: ${await opcoes.first().textContent()}`);
+  await page.keyboard.press("Escape");
+  esperar((await opcoes.count()) === 0, "o Esc não fechou a lista");
+  esperar((await quiz.count()) === 1, "o Esc fechou o quiz inteiro");
+  await campo("cidade").fill("uber");
+  await opcoes.first().waitFor({ timeout: 4000 });
+  await opcoes.filter({ hasText: "Uberlândia" }).click();
+  esperar((await campo("cidade").inputValue()) === "Uberlândia - MG", `campo: ${await campo("cidade").inputValue()}`);
+  esperar((await focado()) === "quiz-cidade", `foco em ${await focado()}`);
   await page.keyboard.press("Enter");
   await naPergunta("Como você divulga as ofertas hoje");
 });
 
 await passo("várias escolhas: A e B marcam, Continuar segue", async () => {
+  const rotulos = await quiz.getByRole("checkbox").allTextContents();
+  esperar(rotulos.length === 8 && rotulos.some((t) => t.includes("Google")) && rotulos.some((t) => t.includes("Outros")), `opções: ${rotulos}`);
   await page.keyboard.press("b");
   await page.keyboard.press("a");
   const marcadas = await quiz.getByRole("checkbox", { checked: true }).allTextContents();
@@ -268,6 +297,32 @@ await passo("celular: sem atalhos de teclado, cursor não vai sozinho para o cam
   const doc = await celular.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
   esperar(doc.scroll <= doc.client, `rolagem horizontal (${doc.scroll} > ${doc.client})`);
 });
+await passo("celular: tocar numa cidade da lista preenche o campo, e o Continuar segue com ela", async () => {
+  const q = celular.locator('[role="dialog"][aria-label="Lista de espera"]');
+  const continuar = q.getByRole("button", { name: "Continuar", exact: true });
+  await q.locator("#quiz-rede").fill("Mercado do Celular");
+  await continuar.tap();
+  await q.getByRole("radio", { name: /Uma loja/ }).tap();
+  await q.locator("#quiz-titulo").filter({ hasText: "Em que cidade" }).waitFor({ timeout: 4000 });
+  await q.locator("#quiz-cidade").tap();
+  await q.locator("#quiz-cidade").fill("sao paulo");
+  await q.getByRole("option").first().waitFor({ timeout: 4000 });
+  await celular.waitForTimeout(400);
+  await celular.screenshot({ path: `${pasta}/13-celular-cidade.png` });
+  /* não é a primeira da lista (que é São Paulo - SP): vale a que foi tocada */
+  await q.getByRole("option").filter({ hasText: "São Paulo de Olivença" }).tap();
+  const valor = await q.locator("#quiz-cidade").inputValue();
+  esperar(valor === "São Paulo de Olivença - AM", `campo: ${valor}`);
+  const foco = await celular.evaluate(() => document.activeElement?.id);
+  esperar(foco !== "quiz-cidade", "o teclado continuou aberto depois de escolher");
+  await continuar.tap();
+  await q.locator("#quiz-titulo").filter({ hasText: "Como você divulga" }).waitFor({ timeout: 4000 });
+  await celular.waitForTimeout(400);
+  await celular.screenshot({ path: `${pasta}/14-celular-divulgacao.png` });
+  await q.getByRole("button", { name: "Voltar", exact: true }).tap();
+  const ficou = await q.locator("#quiz-cidade").inputValue();
+  esperar(ficou === "São Paulo de Olivença - AM", `ao voltar, campo: ${ficou}`);
+});
 await celular.close();
 
 /* linha do CSV da API: separada por ;, com aspas quando o texto tem ; ou " */
@@ -309,10 +364,10 @@ const lista = (v) => (Array.isArray(v) ? v.join(", ") : v);
 const carlos = doEmail(emailLoja);
 if (carlos.length !== 1) falhar(`e-mail repetido gravado ${carlos.length} vezes`);
 const c = carlos[0] ?? {};
-if (c.rede !== "Supermercado Bom Preço" || c.segmento !== "supermercado" || c.lojas !== "2-5" || c.cidade !== "Uberlândia") falhar(`dados da loja: ${JSON.stringify(c)}`);
+if (c.rede !== "Supermercado Bom Preço" || c.segmento !== "supermercado" || c.lojas !== "2-5" || c.cidade !== "Uberlândia - MG") falhar(`dados da loja: ${JSON.stringify(c)}`);
 if (c.nome !== "Carlos Menezes" || c.cargo !== "dono" || c.whatsapp !== "(34) 99876-5432" || lista(c.divulgacao) !== "encarte, whatsapp") falhar(`respostas do Carlos: ${JSON.stringify(c)}`);
 const ana = doEmail(emailFormula)[0];
-if (!ana || ana.rede !== "Mercado Teste" || ana.cidade !== "Araguari") falhar(`texto com fórmula não foi limpo: ${JSON.stringify(ana)}`);
+if (!ana || ana.rede !== "Mercado Teste" || ana.cidade !== "Araguari - MG") falhar(`texto com fórmula não foi limpo: ${JSON.stringify(ana)}`);
 const marina = doEmail(emailFarmacia)[0];
 if (marina?.rede !== "Drogaria Vida" || marina.segmento !== "farmacia" || marina.lojas !== "6-20" || marina.cargo !== "marketing" || marina.divulgacao) falhar(`farmácia: ${JSON.stringify(marina)}`);
 if (doEmail(emailRobo).length) falhar("a armadilha deixou passar o robô");

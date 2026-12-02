@@ -34,7 +34,8 @@ O molde é o site institucional do Seja Seu Guia (`clientes/clayton-ari/demo/cla
 - Textos, preços, recursos do painel e dúvidas: `src/conteudo/site.ts`. Perguntas do quiz: `src/conteudo/lista-espera.ts`. Não espalhe dados pelas seções.
 - Os preços (`PRECOS`) são os do protótipo (`DEFAULT_PRICING` em `src/shared/data/mock.js`). A conta da calculadora (`custoCampanha`) é a mesma do `campaignCost()` de lá: produtos × dias × tarifa da faixa × lojas, com a tarifa arredondada ao centavo.
 - Diga **"rede"** e **"loja"**, nunca "mercado" (o produto atende farmácia e cosméticos também). Quem compra é o **"cliente"** ou o **"consumidor"**.
-- Não prometa o que o produto não faz: o app não vende online, não tem GPS e o lançamento é por cidade, sem data.
+- Não prometa o que o produto não faz: o app não vende online e não tem GPS. O lançamento é em Uberlândia, sem data, e quem entra na lista de espera anuncia de graça nos primeiros 30 dias (`LANCAMENTO` em `src/conteudo/site.ts`: use a constante, não escreva a cidade nem os dias direto no texto). As outras cidades vêm depois, uma de cada vez, sem ordem prometida.
+- A pergunta da cidade completa com os municípios do IBGE (`src/conteudo/cidades.json`, gerado por `node scripts/cidades.mjs`; não edite à mão) e grava "Cidade - UF". Não ponha botões de cidade de volta.
 - Português do Brasil, frases curtas, sem ponto de exclamação; botões dizem a ação.
 
 ## Lista de espera

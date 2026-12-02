@@ -21,7 +21,7 @@ A inscrição é um quiz, uma pergunta por tela. Ele tem endereço próprio, `/l
 | 1 | Segmento da loja | escolha |
 | 2 | Nome da rede ou da loja | texto |
 | 3 | Quantas lojas a rede tem | escolha |
-| 4 | Cidade (com sugestões; vale escrever qualquer uma) | texto |
+| 4 | Cidade (completa com os municípios do IBGE enquanto a pessoa digita e grava "Cidade - UF"; texto fora da lista também vale) | texto |
 | 5 | Como divulga as ofertas hoje | várias, opcional |
 | 6 | Nome de quem responde | texto |
 | 7 | Função na loja | escolha |
@@ -45,10 +45,12 @@ As respostas de escolha ficam como códigos curtos, fáceis de filtrar na planil
 |---|---|
 | `segmento` | `supermercado`, `farmacia`, `cosmeticos`, `outro` |
 | `lojas` | `1`, `2-5`, `6-20`, `mais-20` |
-| `divulgacao` | `encarte`, `whatsapp`, `redes-sociais`, `radio-tv`, `site-app`, `nao-divulga` (lista no banco; no CSV, separadas por vírgula) |
+| `divulgacao` | `encarte`, `whatsapp`, `redes-sociais`, `google`, `radio-tv`, `site-app`, `outros`, `nao-divulga` (lista no banco; no CSV, separadas por vírgula) |
 | `cargo` | `dono`, `gerente`, `marketing`, `outro` |
 
-A tabela está em `api/sql/001_lista_espera.sql`. A API roda os arquivos dessa pasta toda vez que sobe (tudo é `if not exists`), então não existe passo manual de criar tabela. Para mudar a tabela depois de publicada, crie um `002_….sql` também idempotente.
+A tabela está em `api/sql/001_lista_espera.sql`. A API roda os arquivos dessa pasta, em ordem, toda vez que sobe (todos podem rodar de novo sem mudar nada), então não existe passo manual de criar nem de alterar tabela. O `002_divulgacao_google_outros.sql` troca a regra da coluna `divulgacao` para aceitar `google` e `outros`. Para a próxima mudança, crie um `003_….sql` também idempotente.
+
+A coluna `cidade` guarda "Cidade - UF" (`Uberlândia - MG`) quando a pessoa escolhe da lista. As inscrições anteriores a essa mudança têm só o nome da cidade, como foi digitado.
 
 ## A API
 

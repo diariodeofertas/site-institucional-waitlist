@@ -1,6 +1,6 @@
 import { ArrowRight, Store } from "lucide-react";
 import { IMG } from "@/conteudo/imagens";
-import { MARCA, SEGMENTOS_SITE } from "@/conteudo/site";
+import { LANCAMENTO, MARCA, SEGMENTOS_SITE } from "@/conteudo/site";
 import { irParaLista } from "@/lib/rota-lista";
 import { Container, Foto, TituloSecao } from "@/components/base";
 import { ListaBeneficios } from "@/components/lista/QuizListaEspera";
@@ -26,7 +26,11 @@ export function ListaEspera() {
     <section id="lista" className="bg-brand-tint py-16 sm:py-24">
       <Container className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4">
-          <TituloSecao rotulo="Lista de espera" titulo="Coloque a sua loja na lista" subtitulo={`O ${MARCA} abre cidade por cidade. Responda algumas perguntas rápidas e nossa equipe chama você quando chegar a vez da sua.`} />
+          <TituloSecao
+            rotulo="Lista de espera"
+            titulo="Coloque a sua loja na lista"
+            subtitulo={`O ${MARCA} está chegando em ${LANCAMENTO.cidade} e região. Responda algumas perguntas rápidas, entre na lista e anuncie de graça nos primeiros ${LANCAMENTO.diasGratis} dias.`}
+          />
           <ListaBeneficios className="mt-7" />
         </div>
 

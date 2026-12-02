@@ -1,5 +1,5 @@
 import { IMG } from "@/conteudo/imagens";
-import { MARCA } from "@/conteudo/site";
+import { LANCAMENTO, MARCA } from "@/conteudo/site";
 import { Button } from "@/components/ui";
 import { Container, rolarPara } from "@/components/base";
 import { irParaLista } from "@/lib/rota-lista";
@@ -16,12 +16,17 @@ export function Hero() {
     <section className="overflow-hidden bg-brand-tint">
       <Container className="pt-10 pb-14 sm:pt-14 sm:pb-20">
         <div className="mx-auto flex animate-hero flex-col items-center text-center">
-          <p className="inline-flex items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-body-2 font-medium text-fg shadow-card">
-            <span className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-sun-deep opacity-70" />
-              <span className="relative size-2 rounded-full bg-sun-deep" />
+          {/* no celular o selo não cabe numa linha: vira duas, uma embaixo da outra */}
+          <p className="inline-flex flex-col items-center gap-x-2 gap-y-0.5 rounded-[18px] bg-surface-2 px-4 py-2 text-body-2 font-medium text-fg shadow-card sm:flex-row sm:rounded-full sm:px-3.5 sm:py-1.5">
+            <span className="inline-flex items-center gap-2">
+              <span className="relative flex size-2">
+                <span className="absolute inset-0 animate-ping rounded-full bg-sun-deep opacity-70" />
+                <span className="relative size-2 rounded-full bg-sun-deep" />
+              </span>
+              Lançamento em {LANCAMENTO.cidade}
             </span>
-            Lista de espera aberta para lojistas
+            <span className="max-sm:sr-only">·</span>
+            <span className="max-sm:text-muted">Lista de espera aberta para lojistas</span>
           </p>
 
           <h1 className="display mt-6 text-[38px] leading-[42px] text-balance text-brand sm:text-[52px] sm:leading-[56px] xl:text-[60px] xl:leading-[66px] dark:text-fg">

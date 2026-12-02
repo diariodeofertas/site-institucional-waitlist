@@ -75,7 +75,8 @@ Estes pontos vieram do protótipo ou foram supostos. Estão todos em `src/conteu
 
 - **Preços** (`PRECOS`): R$ 0,33 por produto por dia por loja, com a tabela progressiva, banner a R$ 15,00 e vitrine a R$ 5,00 por dia. São os do protótipo (`DEFAULT_PRICING`). A página avisa que são valores de lançamento e podem mudar.
 - **Contato** (`EMPRESA`): `contato@diariodeofertas.com.br` e o endereço do site do consumidor são suposições.
-- **Cidades sugeridas** no quiz (`CIDADES_SUGERIDAS`): Uberlândia, Uberaba e Araguari, as que têm lojas no protótipo. O site não promete cidade nem data de abertura.
+- **Lançamento** (`LANCAMENTO` em `src/conteudo/site.ts`): o app estreia em Uberlândia e quem entra na lista de espera anuncia de graça nos primeiros 30 dias. O site não promete data nem a ordem das próximas cidades.
+- **Cidade no quiz**: o campo completa com os municípios do Brasil enquanto a pessoa digita e grava "Cidade - UF" (`Uberlândia - MG`). A lista é `src/conteudo/cidades.json`, gerada do IBGE por `node scripts/cidades.mjs`, e só é baixada quando o quiz abre.
 - **Política de privacidade**: o site ainda não tem. Publique uma (revisada pelo jurídico) antes de abrir a lista ao público. Veja a seção LGPD em `docs/LISTA-DE-ESPERA.md`.
 
 ## Notas

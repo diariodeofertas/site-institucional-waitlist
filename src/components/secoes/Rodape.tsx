@@ -1,6 +1,6 @@
 import { ArrowRight, Mail } from "lucide-react";
 import { IMG } from "@/conteudo/imagens";
-import { EMPRESA, MARCA, SECOES } from "@/conteudo/site";
+import { EMPRESA, LANCAMENTO, MARCA, SECOES } from "@/conteudo/site";
 import { Marca, ThemeToggle } from "@/components/layout";
 import { BotaoSol, Container, Rastro, rolarPara } from "@/components/base";
 import { irParaLista } from "@/lib/rota-lista";
@@ -16,9 +16,9 @@ export function ChamadaFinal() {
         <div className="max-w-2xl">
           <Rastro className="mb-6 h-10 w-16 items-start" />
           <h2 className="display text-[30px] leading-[36px] text-balance text-brand-fg sm:text-[40px] sm:leading-[46px]">
-            A cidade com mais lojas na lista <span className="marca-traco text-sun">abre primeiro</span>
+            Anuncie <span className="marca-traco text-sun">{LANCAMENTO.diasGratis} dias de graça</span> no lançamento em {LANCAMENTO.cidade}
           </h2>
-          <p className="mt-4 text-headline font-normal text-brand-muted sm:text-title-3">Ponha a sua loja agora. Leva menos de 1 minuto e não custa nada.</p>
+          <p className="mt-4 text-headline font-normal text-brand-muted sm:text-title-3">Garanta a sua loja agora. Leva menos de 1 minuto e não custa nada.</p>
         </div>
         <BotaoSol onClick={() => irParaLista()} icone={<ArrowRight className="size-5" />} className="max-sm:w-full">
           Quero anunciar minha loja

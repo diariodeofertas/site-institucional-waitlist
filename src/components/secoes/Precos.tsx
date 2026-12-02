@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, GalleryHorizontal, LayoutGrid } from "lucide-react";
-import { PRECOS, custoCampanha, faixaDe } from "@/conteudo/site";
+import { LANCAMENTO, PRECOS, custoCampanha, faixaDe } from "@/conteudo/site";
 import { brl, cn, plural } from "@/lib/format";
 import { Badge, Button, Card, Slider } from "@/components/ui";
 import { Container, TituloSecao } from "@/components/base";
@@ -75,7 +75,9 @@ export function Precos() {
               </span>
             </li>
           </ul>
-          <p className="mt-5 text-body-2 text-faint">Valores de lançamento, que podem ser ajustados até a abertura. Pagamento por campanha, por {PRECOS.pagamento}.</p>
+          <p className="mt-5 text-body-2 text-faint">
+            Quem entra na lista de espera anuncia de graça nos primeiros {LANCAMENTO.diasGratis} dias, a partir da abertura do app em {LANCAMENTO.cidade}. Depois valem os preços da tabela, pagos por campanha, por {PRECOS.pagamento}.
+          </p>
         </div>
 
         <div className="lg:col-span-7">

@@ -1,5 +1,5 @@
 import { semFormula } from "@/lib/validar";
-import { CIDADES_SUGERIDAS, MARCA } from "./site";
+import { MARCA } from "./site";
 
 /* ---------------------------------------------------------------------------
    Quiz da lista de espera do lojista: as perguntas, na ordem, com textos e
@@ -20,7 +20,7 @@ export interface Opcao<T extends string = string> {
 /** os segmentos que a plataforma atende (SEGMENTS do protótipo) + "outro", para medir o interesse */
 export const SEGMENTOS = [
   { id: "supermercado", rotulo: "Supermercado ou atacarejo", descricao: "Mercearia, hortifruti, açougue, bebidas" },
-  { id: "farmacia", rotulo: "Farmácia ou drogaria", descricao: "Medicamentos, higiene e cuidados" },
+  { id: "farmacia", rotulo: "Farmácia ou drogaria", descricao: "Higiene, beleza e cuidados" },
   { id: "cosmeticos", rotulo: "Cosméticos e perfumaria", descricao: "Beleza, cabelo, maquiagem" },
   { id: "outro", rotulo: "Outro tipo de loja", descricao: "Entre mesmo assim: a lista ajuda a decidir os próximos" },
 ] as const satisfies readonly Opcao[];
@@ -36,8 +36,10 @@ export const DIVULGACAO = [
   { id: "encarte", rotulo: "Encarte impresso" },
   { id: "whatsapp", rotulo: "WhatsApp" },
   { id: "redes-sociais", rotulo: "Instagram ou Facebook" },
+  { id: "google", rotulo: "Google" },
   { id: "radio-tv", rotulo: "Rádio, TV ou carro de som" },
   { id: "site-app", rotulo: "Site ou app próprio" },
+  { id: "outros", rotulo: "Outros" },
   { id: "nao-divulga", rotulo: "Ainda não divulgo" },
 ] as const satisfies readonly Opcao[];
 
@@ -84,7 +86,8 @@ export type Pergunta =
   | (Base & { tipo: "escolha"; opcoes: readonly Opcao[]; erro: string })
   /** várias escolhas, com "Continuar" */
   | (Base & { tipo: "varias"; opcoes: readonly Opcao[] })
-  | (Base & { tipo: "texto"; placeholder: string; autoComplete: string; minimo: number; erro?: string; sugestoes?: readonly string[] })
+  /** `cidades`: completa com os municípios enquanto a pessoa digita (components/lista/CampoCidade.tsx) */
+  | (Base & { tipo: "texto"; placeholder: string; autoComplete: string; minimo: number; erro?: string; cidades?: boolean })
   | (Base & { tipo: "email"; placeholder: string })
   | (Base & { tipo: "whatsapp"; placeholder: string; erro: string });
 
@@ -122,12 +125,11 @@ export const PERGUNTAS: Pergunta[] = [
     id: "cidade",
     tipo: "texto",
     titulo: (r) => (variasLojas(r) ? "Em que cidade fica a maioria das lojas?" : "Em que cidade fica a loja?"),
-    descricao: "O app abre por cidade. As que tiverem mais lojas na lista abrem primeiro.",
     placeholder: "Ex.: Uberlândia",
     autoComplete: "address-level2",
     minimo: 2,
     erro: "Informe a cidade",
-    sugestoes: CIDADES_SUGERIDAS,
+    cidades: true,
   },
   {
     id: "divulgacao",
@@ -164,7 +166,6 @@ export const PERGUNTAS: Pergunta[] = [
     id: "whatsapp",
     tipo: "whatsapp",
     titulo: "E o WhatsApp para a nossa equipe chamar?",
-    descricao: "Um contato só, de uma pessoa do nosso time, para combinar a entrada da sua loja.",
     placeholder: "(99) 99999-9999",
     erro: "Informe o WhatsApp",
   },

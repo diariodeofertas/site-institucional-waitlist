@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, Bell, Check, ChevronLeft, CircleAlert, CircleCheck, Headset, MapPinned, MessageCircle, Send, X } from "lucide-react";
+import { ArrowRight, Bell, Check, ChevronLeft, CircleAlert, CircleCheck, Gift, Headset, MapPinned, MessageCircle, Send, X } from "lucide-react";
 import { IMG } from "@/conteudo/imagens";
-import { MARCA } from "@/conteudo/site";
+import { LANCAMENTO, MARCA } from "@/conteudo/site";
 import { PERGUNTAS, opcional, texto, type IdPergunta, type Pergunta, type Respostas } from "@/conteudo/lista-espera";
+import { carregarCidades, semEstado } from "@/lib/cidades";
 import { DESTINO, entrarNaLista } from "@/lib/lista-espera";
 import { fecharLista, useAoAbrirLista, type AbrirLista } from "@/lib/rota-lista";
 import { emailValido, fmtTelefone, semFormula, telefoneValido } from "@/lib/validar";
 import { useScrollLock } from "@/lib/hooks";
 import { cn } from "@/lib/format";
 import { Logotipo } from "@/components/layout";
-import { Badge, Button, CheckMark, ChoiceCard, Chip, IconButton, Kbd, Note, Progress } from "@/components/ui";
+import { Badge, Button, CheckMark, ChoiceCard, IconButton, Kbd, Note, Progress } from "@/components/ui";
 import { Foto } from "@/components/base";
+import { CampoCidade } from "./CampoCidade";
 
 /* ---------------------------------------------------------------------------
    Quiz da lista de espera: uma pergunta por tela, como o /formulario do site
@@ -25,9 +27,10 @@ import { Foto } from "@/components/base";
 --------------------------------------------------------------------------- */
 
 const BENEFICIOS = [
-  { icon: Bell, texto: "Aviso por e-mail e WhatsApp quando o app abrir na sua cidade" },
+  { icon: Gift, texto: `${LANCAMENTO.diasGratis} dias de campanhas grátis a partir da abertura do app em ${LANCAMENTO.cidade}` },
   { icon: Headset, texto: "Nossa equipe ajuda a criar a conta e a montar a primeira campanha" },
-  { icon: MapPinned, texto: "Sua cidade ganha força: as que têm mais lojas na lista abrem primeiro" },
+  { icon: Bell, texto: "Aviso por e-mail e WhatsApp quando o app abrir na sua cidade" },
+  { icon: MapPinned, texto: `Fora de ${LANCAMENTO.cidade}? Os pedidos da lista ajudam a escolher as próximas cidades` },
 ];
 
 /** o que quem entra na lista ganha (na seção #lista e nas boas-vindas do quiz) */
@@ -189,6 +192,11 @@ export function QuizListaEspera({ aberto }: { aberto: boolean }) {
   );
 
   useScrollLock(aberto);
+
+  /* a lista de cidades já vem vindo: chega antes da pergunta da cidade */
+  useEffect(() => {
+    if (aberto) void carregarCidades();
+  }, [aberto]);
 
   useEffect(() => {
     if (!aberto) return;
@@ -405,7 +413,6 @@ function Passo({
   onAvancar: () => void;
   onVoltar: () => void;
 }) {
-  const entrada = useRef<HTMLInputElement>(null);
   const valor = r[p.id];
   const vazio = valor === undefined || (Array.isArray(valor) ? valor.length === 0 : !valor.trim());
   const ultima = n === total;
@@ -413,6 +420,20 @@ function Passo({
   /* no computador o cursor já vai para o campo; no celular, não (o teclado subiria no meio da troca de tela) */
   const focoNoCampo = campo && !toque;
   const idErro = `quiz-${p.id}-erro`;
+  const digitado = typeof valor === "string" ? valor : "";
+  /* o que todo campo de texto tem; o da cidade (CampoCidade) soma a lista de sugestões */
+  const atributos = {
+    id: `quiz-${p.id}`,
+    "data-foco": focoNoCampo ? "" : undefined,
+    "aria-labelledby": "quiz-titulo",
+    "aria-describedby": erro ? idErro : undefined,
+    "aria-invalid": !!erro || undefined,
+    className: "field h-13 w-full px-4 text-title-3",
+    placeholder: "placeholder" in p ? p.placeholder : undefined,
+    disabled: enviando,
+    enterKeyHint: ultima ? "send" : "next",
+    spellCheck: false,
+  } as const;
 
   return (
     <div
@@ -492,38 +513,15 @@ function Passo({
               onAvancar();
             }}
           >
-            <input
-              ref={entrada}
-              id={`quiz-${p.id}`}
-              data-foco={focoNoCampo ? "" : undefined}
-              aria-labelledby="quiz-titulo"
-              aria-describedby={erro ? idErro : undefined}
-              aria-invalid={!!erro || undefined}
-              className="field h-13 w-full px-4 text-title-3"
-              value={typeof valor === "string" ? valor : ""}
-              onChange={(ev) => onResponder(p.id, p.tipo === "whatsapp" ? fmtTelefone(ev.target.value) : ev.target.value)}
-              placeholder={p.placeholder}
-              disabled={enviando}
-              enterKeyHint={ultima ? "send" : "next"}
-              spellCheck={false}
-              {...(p.tipo === "texto" ? { type: "text", autoComplete: p.autoComplete, maxLength: 120 } : CAMPO[p.tipo])}
-            />
-            {p.tipo === "texto" && p.sugestoes && (
-              <div className="mt-3 flex flex-wrap gap-2 [&_button]:h-10 [&_button]:px-3.5 [&_button]:text-body">
-                {p.sugestoes.map((s) => (
-                  <Chip
-                    key={s}
-                    active={valor === s}
-                    onClick={() => {
-                      onResponder(p.id, valor === s ? "" : s);
-                      /* o cursor volta ao campo: o Enter segue para a próxima pergunta */
-                      if (!toque) entrada.current?.focus();
-                    }}
-                  >
-                    {s}
-                  </Chip>
-                ))}
-              </div>
+            {p.tipo === "texto" && p.cidades ? (
+              <CampoCidade {...atributos} maxLength={120} valor={digitado} onMudar={(v) => onResponder(p.id, v)} onAvancar={onAvancar} toque={toque} />
+            ) : (
+              <input
+                {...atributos}
+                value={digitado}
+                onChange={(ev) => onResponder(p.id, p.tipo === "whatsapp" ? fmtTelefone(ev.target.value) : ev.target.value)}
+                {...(p.tipo === "texto" ? { type: "text", autoComplete: p.autoComplete, maxLength: 120 } : p.tipo === "email" || p.tipo === "whatsapp" ? CAMPO[p.tipo] : {})}
+              />
             )}
           </form>
         )}
@@ -571,10 +569,10 @@ function Passo({
 function Fim({ r, onRecomecar }: { r: Respostas; onRecomecar: () => void }) {
   /* mostra o que foi gravado: texto limpo e e-mail em minúsculas */
   const rede = semFormula(r.rede);
-  const cidade = semFormula(r.cidade);
+  const cidade = semEstado(semFormula(r.cidade) ?? "");
   const email = (r.email ?? "").trim().toLowerCase();
   const site = `${window.location.origin}/?utm_source=convite&utm_medium=whatsapp`;
-  const convite = encodeURIComponent(`Coloquei a nossa loja na lista de espera do ${MARCA}, o app que mostra as ofertas das lojas da cidade. Quanto mais lojas daqui na lista, mais cedo ele abre. Entre também: ${site}`);
+  const convite = encodeURIComponent(`Coloquei a nossa loja na lista de espera do ${MARCA}, o app que reúne as ofertas das lojas da cidade num só lugar. Ele estreia aqui em ${LANCAMENTO.cidade}, e quem entra na lista anuncia de graça nos primeiros ${LANCAMENTO.diasGratis} dias. Entre também: ${site}`);
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-[560px] flex-col items-center justify-center px-4 py-12 text-center animate-pop">

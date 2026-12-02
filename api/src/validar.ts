@@ -5,11 +5,11 @@
 --------------------------------------------------------------------------- */
 
 /** Respostas de escolha do quiz: só estes ids. São os das opções em
- *  src/conteudo/lista-espera.ts e os da tabela (api/sql/001_lista_espera.sql); o pnpm testar:api confere. */
+ *  src/conteudo/lista-espera.ts e os da tabela (api/sql; o 002 traz a lista atual de divulgacao); o pnpm testar:api confere. */
 export const RESPOSTAS = {
   segmento: ["supermercado", "farmacia", "cosmeticos", "outro"],
   lojas: ["1", "2-5", "6-20", "mais-20"],
-  divulgacao: ["encarte", "whatsapp", "redes-sociais", "radio-tv", "site-app", "nao-divulga"],
+  divulgacao: ["encarte", "whatsapp", "redes-sociais", "google", "radio-tv", "site-app", "outros", "nao-divulga"],
   cargo: ["dono", "gerente", "marketing", "outro"],
 } as const;
 

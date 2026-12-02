@@ -33,7 +33,7 @@ function esperar(cond: boolean, msg: string) {
 await caso("migração roda e é idempotente", async () => {
   await migrar(sql);
   const arquivos = await migrar(sql);
-  esperar(arquivos.join() === "001_lista_espera.sql", `migrações: ${arquivos}`);
+  esperar(arquivos.join() === "001_lista_espera.sql,002_divulgacao_google_outros.sql", `migrações: ${arquivos}`);
 });
 
 await caso("as opções do quiz (site) são as que a API aceita", async () => {
@@ -69,6 +69,13 @@ await caso("loja válida: 204 e linha gravada, com e-mail em minúsculas e UTM",
   esperar(l.cargo === "dono" && l.whatsapp === "(34) 99876-5432" && l.utm_source === "instagram" && l.utm_campaign === "lancamento", JSON.stringify(l));
   /* sem repetir, na ordem das opções */
   esperar(JSON.stringify(l.divulgacao) === '["encarte","whatsapp"]', `divulgacao ${JSON.stringify(l.divulgacao)}`);
+});
+
+await caso("divulgação: google e outros entram, na ordem das opções", async () => {
+  const r = await inscrever({ ...base, email: "google@exemplo.com", divulgacao: ["nao-divulga", "outros", "google", "encarte", "whatsapp", "redes-sociais", "radio-tv", "site-app"] });
+  esperar(r.status === 204, `status ${r.status}`);
+  const [l] = await linhas("google@exemplo.com");
+  esperar(JSON.stringify(l?.divulgacao) === '["encarte","whatsapp","redes-sociais","google","radio-tv","site-app","outros","nao-divulga"]', `divulgacao ${JSON.stringify(l?.divulgacao)}`);
 });
 
 await caso("só o obrigatório: lojas, cargo e divulgação ficam vazios", async () => {
@@ -143,8 +150,8 @@ await caso("CSV com senha: separado por ;, com BOM, sem fórmula", async () => {
   const texto = new TextDecoder().decode(bytes);
   esperar(texto.startsWith("criado_em;rede;segmento;lojas;cidade;divulgacao;nome;cargo;email;whatsapp;utm_source;utm_medium;utm_campaign"), texto.slice(0, 140));
   const corpo = texto.split("\r\n").slice(1).filter(Boolean);
-  /* 3 inscrições dos casos acima + 5 do limite por IP */
-  esperar(corpo.length === 8, `${corpo.length} linhas`);
+  /* 4 inscrições dos casos acima + 5 do limite por IP */
+  esperar(corpo.length === 9, `${corpo.length} linhas`);
   esperar(corpo.every((l) => l.split(";").every((cel) => !/^[=+\-@]/.test(cel))), "célula começando com fórmula");
   const carlos = corpo.find((l) => l.includes("carlos@bompreco.com.br")) ?? "";
   esperar(carlos.includes(";Supermercado Bom Preço;supermercado;2-5;Uberlândia;encarte, whatsapp;Carlos Menezes;dono;"), carlos);

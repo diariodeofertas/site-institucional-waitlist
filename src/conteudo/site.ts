@@ -30,8 +30,8 @@ export const SECOES = [
   { id: "duvidas", label: "Dúvidas" },
 ] as const;
 
-/** sugestões da pergunta da cidade (as cidades com lojas no protótipo); vale escrever qualquer outra */
-export const CIDADES_SUGERIDAS = ["Uberlândia", "Uberaba", "Araguari"] as const;
+/** o lançamento: a cidade onde o app estreia e os dias de campanha grátis de quem entrou na lista de espera */
+export const LANCAMENTO = { cidade: "Uberlândia", uf: "MG", diasGratis: 30 } as const;
 
 /* --------------------------------- motivos --------------------------------- */
 
@@ -88,7 +88,7 @@ export const RECURSOS: Array<{ id: IdRecurso; titulo: string; texto: string; ite
     id: "campanha",
     titulo: "Uma semana de ofertas pronta em minutos",
     texto: "O catálogo já vem com nome, embalagem e foto. Você só escolhe os produtos e põe o preço.",
-    itens: ["Catálogo verificado pela nossa equipe, com foto", "Importe a planilha ou cole os códigos de barras", "Comece da campanha da semana passada"],
+    itens: ["Catálogo verificado pela nossa equipe, com foto", "Importe a planilha ou cole os códigos de barras", "Copie a campanha da semana passada e mude só o que precisar"],
   },
   {
     id: "precos",
@@ -217,16 +217,16 @@ export const DUVIDAS = [
   {
     id: "cidades",
     q: "Em quais cidades o app vai funcionar?",
-    a: "O lançamento é por cidade, porque o consumidor só vê as lojas de onde mora. Diga a sua na lista de espera: as cidades com mais lojas inscritas abrem primeiro.",
+    a: `O app estreia em ${LANCAMENTO.cidade} (${LANCAMENTO.uf}). Depois vamos abrir outras cidades, uma de cada vez. Se a sua loja fica em outra cidade, entre na lista de espera mesmo assim: os pedidos ajudam a decidir para onde vamos depois.`,
   },
   {
     id: "pagamento",
     q: "Como é o pagamento?",
-    a: `Por campanha, por ${PRECOS.pagamento}, direto pelo painel. A campanha entra no app assim que o pagamento é confirmado.`,
+    a: `Para quem entrou na lista de espera, as campanhas são grátis nos primeiros ${LANCAMENTO.diasGratis} dias a partir do lançamento do app ao consumidor. Depois, o pagamento é por campanha, por ${PRECOS.pagamento}, direto pelo painel. A campanha entra no app assim que o pagamento é confirmado.`,
   },
   {
     id: "depois",
     q: "O que acontece depois que eu entrar na lista?",
-    a: "Você recebe o aviso por e-mail, e uma pessoa da nossa equipe chama no WhatsApp quando a sua cidade abrir, para criar a conta da rede e ajudar na primeira campanha.",
+    a: `Se a sua loja é de ${LANCAMENTO.cidade}, uma pessoa da nossa equipe chama você no WhatsApp antes do lançamento para criar a conta da rede e montar a primeira campanha, que já entra no período grátis. Se é de outra cidade, você recebe o aviso por e-mail e WhatsApp quando o app chegar aí.`,
   },
 ] as const;
