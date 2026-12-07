@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, GalleryHorizontal, LayoutGrid } from "lucide-react";
+import { ArrowRight, GalleryHorizontal, Gift, LayoutGrid } from "lucide-react";
 import { LANCAMENTO, PRECOS, custoCampanha, faixaDe } from "@/conteudo/site";
 import { brl, cn, plural } from "@/lib/format";
 import { Badge, Button, Card, Slider } from "@/components/ui";
@@ -26,8 +26,24 @@ export function Precos() {
           <TituloSecao
             rotulo="Quanto custa"
             titulo="Sem mensalidade. Você paga pelo que anuncia."
-            subtitulo="Cada campanha tem o seu valor: os produtos, vezes os dias no ar, vezes a tarifa, vezes as lojas. Quanto mais produtos, menor a tarifa."
+            subtitulo="Cada campanha depende de quantos produtos você anuncia, por quantos dias e em quantas lojas. Quanto mais produtos, mais barato fica!"
           />
+
+          {/* o destaque do lançamento, logo abaixo do texto (pedido do cliente, 07/12/2026) */}
+          <div className="mt-6 flex items-start gap-3 rounded-card bg-sun/15 p-4 ring-1 ring-sun/60">
+            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-sun text-sun-ink">
+              <Gift className="size-5" />
+            </span>
+            <p className="text-body text-muted">
+              <b className="block text-headline font-semibold text-fg">
+                Quem faz o pré-cadastro anuncia de graça nos primeiros {LANCAMENTO.diasGratis} dias
+              </b>
+              <span className="mt-1 block">
+                Os {LANCAMENTO.diasGratis} dias contam a partir da abertura do app em {LANCAMENTO.cidade}. Depois valem os preços da tabela, pagos por campanha, por {PRECOS.pagamento}.
+              </span>
+            </p>
+          </div>
+          <p className="mt-2 text-caption text-faint">*Valores sujeitos a alterações.</p>
 
           <table className="mt-8 w-full text-left text-body">
             <caption className="sr-only">Tarifa por produto, por dia, por loja, conforme o número de produtos da campanha</caption>
@@ -75,9 +91,6 @@ export function Precos() {
               </span>
             </li>
           </ul>
-          <p className="mt-5 text-body-2 text-faint">
-            Quem entra na lista de espera anuncia de graça nos primeiros {LANCAMENTO.diasGratis} dias, a partir da abertura do app em {LANCAMENTO.cidade}. Depois valem os preços da tabela, pagos por campanha, por {PRECOS.pagamento}.
-          </p>
         </div>
 
         <div className="lg:col-span-7">
@@ -118,7 +131,7 @@ export function Precos() {
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-body-2 text-muted">Sem contrato e sem valor mínimo.</p>
               <Button variant="primary" size="lg" onClick={() => irParaLista()} iconRight={<ArrowRight className="size-5" />} className="max-sm:w-full">
-                Entrar na lista de espera
+                Fazer pré-cadastro
               </Button>
             </div>
           </Card>

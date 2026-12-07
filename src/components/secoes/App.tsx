@@ -18,7 +18,7 @@ export function App() {
           escuro
           rotulo="O app do consumidor"
           titulo="O caminho do cliente até a sua loja"
-          subtitulo="O app não vende online. Ele mostra a oferta e leva quem mora perto até o seu caixa."
+          subtitulo="O cliente vê a sua oferta no app e vai até a sua loja comprar. Sem venda online e sem comissão."
         />
 
         <ol className="mt-12 grid grid-cols-1 lg:mt-14 lg:grid-cols-4">

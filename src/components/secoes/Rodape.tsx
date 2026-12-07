@@ -37,7 +37,7 @@ export function Rodape() {
       <Container className="grid grid-cols-1 gap-8 pt-12 sm:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <Marca className="h-12" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
-          <p className="mt-4 max-w-sm text-body text-muted">As ofertas das lojas da cidade num só app, para o cliente comparar e ir até a loja comprar.</p>
+          <p className="mt-4 max-w-sm text-body text-muted">As melhores ofertas em um só app. Levando o cliente até você.</p>
           <div className="mt-5">
             <ThemeToggle />
           </div>
@@ -54,7 +54,7 @@ export function Rodape() {
             ))}
             <li>
               <button type="button" onClick={() => irParaLista()} className={LINK}>
-                Lista de espera
+                Faça o pré-cadastro
               </button>
             </li>
           </ul>

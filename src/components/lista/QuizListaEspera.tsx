@@ -3,7 +3,7 @@ import { ArrowRight, Bell, Check, ChevronLeft, CircleAlert, CircleCheck, Gift, H
 import { IMG } from "@/conteudo/imagens";
 import { LANCAMENTO, MARCA } from "@/conteudo/site";
 import { PERGUNTAS, opcional, texto, type IdPergunta, type Pergunta, type Respostas } from "@/conteudo/lista-espera";
-import { carregarCidades, semEstado } from "@/lib/cidades";
+import { carregarCidades, chaveDe, semEstado } from "@/lib/cidades";
 import { DESTINO, entrarNaLista } from "@/lib/lista-espera";
 import { fecharLista, useAoAbrirLista, type AbrirLista } from "@/lib/rota-lista";
 import { emailValido, fmtTelefone, semFormula, telefoneValido } from "@/lib/validar";
@@ -15,8 +15,8 @@ import { Foto } from "@/components/base";
 import { CampoCidade } from "./CampoCidade";
 
 /* ---------------------------------------------------------------------------
-   Quiz da lista de espera: uma pergunta por tela, como o /formulario do site
-   da Upside. Abre por cima da página em /lista-de-espera (lib/rota-lista.ts):
+   Quiz do pré-cadastro: uma pergunta por tela, como o /formulario do site
+   da Upside. Abre por cima da página em /pre-cadastro (lib/rota-lista.ts):
    boas-vindas → perguntas (conteudo/lista-espera.ts) → confirmação.
 
    Escolha única avança sozinha; texto avança com Enter (ou com o "Seguinte"
@@ -30,10 +30,10 @@ const BENEFICIOS = [
   { icon: Gift, texto: `${LANCAMENTO.diasGratis} dias de campanhas grátis a partir da abertura do app em ${LANCAMENTO.cidade}` },
   { icon: Headset, texto: "Nossa equipe ajuda a criar a conta e a montar a primeira campanha" },
   { icon: Bell, texto: "Aviso por e-mail e WhatsApp quando o app abrir na sua cidade" },
-  { icon: MapPinned, texto: `Fora de ${LANCAMENTO.cidade}? Os pedidos da lista ajudam a escolher as próximas cidades` },
+  { icon: MapPinned, texto: `Fora de ${LANCAMENTO.cidade}? Os pedidos do pré-cadastro ajudam a escolher as próximas cidades` },
 ];
 
-/** o que quem entra na lista ganha (na seção #lista e nas boas-vindas do quiz) */
+/** o que quem faz o pré-cadastro ganha (na seção #lista e nas boas-vindas do quiz) */
 export function ListaBeneficios({ className }: { className?: string }) {
   return (
     <ul className={cn("space-y-3", className)}>
@@ -201,7 +201,7 @@ export function QuizListaEspera({ aberto }: { aberto: boolean }) {
   useEffect(() => {
     if (!aberto) return;
     const titulo = document.title;
-    document.title = `Lista de espera · ${MARCA}`;
+    document.title = `Pré-cadastro · ${MARCA}`;
     return () => {
       document.title = titulo;
       gatilho.current?.focus({ preventScroll: true });
@@ -228,7 +228,7 @@ export function QuizListaEspera({ aberto }: { aberto: boolean }) {
         else await entrarNaLista(r);
         if (ativo) despachar({ tipo: "enviado" });
       } catch (err) {
-        if (ativo) despachar({ tipo: "falhou", mensagem: err instanceof Error ? err.message : "Não foi possível entrar na lista agora. Tente de novo." });
+        if (ativo) despachar({ tipo: "falhou", mensagem: err instanceof Error ? err.message : "Não foi possível concluir o pré-cadastro agora. Tente de novo." });
       }
     })();
     return () => {
@@ -287,12 +287,12 @@ export function QuizListaEspera({ aberto }: { aberto: boolean }) {
   const n = indice + 1;
   return (
     /* tabIndex -1: clicar num espaço vazio deixa o foco no quiz, e o teclado continua valendo */
-    <div ref={raiz} role="dialog" aria-modal="true" aria-label="Lista de espera" tabIndex={-1} onKeyDown={teclado} className="fixed inset-0 z-50 flex h-dvh flex-col bg-bg outline-none">
+    <div ref={raiz} role="dialog" aria-modal="true" aria-label="Pré-cadastro" tabIndex={-1} onKeyDown={teclado} className="fixed inset-0 z-50 flex h-dvh flex-col bg-bg outline-none">
       {/* barra do alto (div, não header: o cabeçalho da página continua sendo o único banner) */}
       <div className="relative flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-4 sm:h-16 sm:px-6">
         <p className="flex min-w-0 items-center gap-3 text-headline text-muted">
           <Logotipo className="h-8 sm:h-9" />
-          <span className="truncate max-sm:hidden">Lista de espera</span>
+          <span className="truncate max-sm:hidden">Pré-cadastro</span>
         </p>
         <div className="flex shrink-0 items-center gap-2">
           {import.meta.env.DEV && DESTINO === "demonstracao" && (
@@ -350,9 +350,9 @@ function BoasVindas({ toque, onComecar }: { toque: boolean; onComecar: () => voi
   return (
     <div className="mx-auto grid min-h-full w-full max-w-[1080px] grid-cols-1 content-center items-center gap-12 px-4 py-10 sm:px-6 lg:grid-cols-2">
       <div className="animate-fade-up">
-        <p className="text-body-2 font-semibold text-primary uppercase">Lista de espera para lojistas</p>
+        <p className="text-body-2 font-semibold text-primary uppercase">Pré-cadastro para lojistas</p>
         <h2 className="display mt-2 text-[30px] leading-[36px] text-balance text-fg sm:text-[40px] sm:leading-[46px]">Sua loja no {MARCA}, antes da concorrência</h2>
-        <p className="mt-3 text-headline font-normal text-muted">Responda algumas perguntas rápidas, uma de cada vez, e nossa equipe chama você quando o app abrir na sua cidade.</p>
+        <p className="mt-3 text-headline font-normal text-muted">Responda algumas perguntas rápidas. Em {LANCAMENTO.cidade}, nossa equipe entra em contato para ativar a sua conta. Em outras cidades, avisamos assim que o app chegar aí.</p>
         <ListaBeneficios className="mt-6" />
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center [&_button]:h-12">
           <Button data-foco="" variant="primary" size="lg" onClick={onComecar} iconRight={<ArrowRight className="size-5" />} className="max-sm:w-full">
@@ -460,7 +460,7 @@ function Passo({
 
       <div className="mt-6">
         {p.tipo === "escolha" && (
-          <div role="radiogroup" aria-labelledby="quiz-titulo" aria-describedby={erro ? idErro : undefined} className={cn("grid grid-cols-1 gap-2.5", p.opcoes.length === 2 && "sm:grid-cols-2")}>
+          <div role="radiogroup" aria-labelledby="quiz-titulo" aria-describedby={erro ? idErro : undefined} className={cn("grid grid-cols-1 gap-2.5", (p.opcoes.length === 2 || p.opcoes.length > 5) && "sm:grid-cols-2")}>
             {p.opcoes.map((o, i) => (
               <ChoiceCard
                 key={o.id}
@@ -552,7 +552,7 @@ function Passo({
           iconRight={ultima ? undefined : <ArrowRight className="size-4" />}
           className="max-sm:flex-1"
         >
-          {ultima ? "Entrar na lista" : opcional(p) && vazio ? "Pular" : "Continuar"}
+          {ultima ? "Concluir pré-cadastro" : opcional(p) && vazio ? "Pular" : "Continuar"}
         </Button>
         {!toque && (
           <p className="text-caption text-muted max-sm:hidden">
@@ -566,26 +566,66 @@ function Passo({
 
 /* ---------------------------------- fim ----------------------------------- */
 
+/** a cidade do lançamento, digitada com ou sem o estado e o acento */
+const ehLancamento = (cidade: string) => {
+  const chave = chaveDe(cidade);
+  const nome = chaveDe(LANCAMENTO.cidade);
+  return chave === nome || chave === `${nome} ${LANCAMENTO.uf.toLowerCase()}`;
+};
+
 function Fim({ r, onRecomecar }: { r: Respostas; onRecomecar: () => void }) {
   /* mostra o que foi gravado: texto limpo e e-mail em minúsculas */
   const rede = semFormula(r.rede);
   const cidade = semEstado(semFormula(r.cidade) ?? "");
   const email = (r.email ?? "").trim().toLowerCase();
+  const whatsapp = <span className="font-medium whitespace-nowrap text-fg">{r.whatsapp}</span>;
+  const emailForte = <span className="font-medium break-all text-fg">{email}</span>;
+  const lancamento = ehLancamento(cidade);
+  const passos = lancamento
+    ? [
+        <>Nossa equipe chama você no WhatsApp {whatsapp} para criar a conta da sua loja.</>,
+        <>Juntos, montamos a sua 1ª campanha.</>,
+        <>
+          Ela vai ao ar nos {LANCAMENTO.diasGratis} dias grátis do lançamento em {LANCAMENTO.cidade}.
+        </>,
+      ]
+    : [
+        <>
+          Avisamos você no WhatsApp {whatsapp} e em {emailForte} quando o app chegar a {cidade}.
+        </>,
+        <>Nossa equipe cria a conta, e montamos a sua 1ª campanha.</>,
+        <>
+          Ela vai ao ar nos {LANCAMENTO.diasGratis} dias grátis do lançamento em {cidade}.
+        </>,
+      ];
   const site = `${window.location.origin}/?utm_source=convite&utm_medium=whatsapp`;
-  const convite = encodeURIComponent(`Coloquei a nossa loja na lista de espera do ${MARCA}, o app que reúne as ofertas das lojas da cidade num só lugar. Ele estreia aqui em ${LANCAMENTO.cidade}, e quem entra na lista anuncia de graça nos primeiros ${LANCAMENTO.diasGratis} dias. Entre também: ${site}`);
+  const convite = encodeURIComponent(
+    `Fiz o pré-cadastro da nossa loja no ${MARCA}, o app que reúne as ofertas das lojas da cidade num só lugar. Ele estreia aqui em ${LANCAMENTO.cidade}, e quem faz o pré-cadastro anuncia de graça nos primeiros ${LANCAMENTO.diasGratis} dias. Faça o seu também: ${site}`,
+  );
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-[560px] flex-col items-center justify-center px-4 py-12 text-center animate-pop">
       <span className="inline-flex size-14 items-center justify-center rounded-full bg-lime-soft text-lime">
         <CircleCheck className="size-7" />
       </span>
-      {/* e-mail repetido recebe a mesma confirmação: o quiz não revela quem já está na lista */}
+      {/* e-mail repetido recebe a mesma confirmação: o quiz não revela quem já fez o pré-cadastro */}
       <h2 tabIndex={-1} data-foco="" className="display mt-5 text-[24px] leading-[30px] text-balance text-fg outline-none sm:text-[30px] sm:leading-[38px]">
-        {rede} está na lista
+        {rede}, <span className="whitespace-nowrap">pré-cadastro</span> realizado com sucesso!
       </h2>
       <p className="mt-3 text-headline font-normal text-muted">
-        Nossa equipe chama no WhatsApp <span className="whitespace-nowrap">{r.whatsapp}</span> quando o {MARCA} abrir em {cidade}, e o aviso também vai para <span className="break-all">{email}</span>.
+        {!lancamento && `O ${MARCA} começa por ${LANCAMENTO.cidade} e depois chega a outras cidades. `}Veja o que acontece agora:
       </p>
+      <ol className="mt-5 w-full space-y-3 text-left">
+        {passos.map((passo, i) => (
+          <li key={i} className="tile flex items-start gap-3 p-3.5 text-body text-muted">
+            <span aria-hidden className="display inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-sun text-[14px] leading-none text-sun-ink">
+              {i + 1}
+            </span>
+            <span className="pt-1">{passo}</span>
+          </li>
+        ))}
+      </ol>
+      {lancamento && <p className="mt-4 text-body text-muted">Também enviamos um aviso para {emailForte}.</p>}
       <div className="mt-8 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row [&_a]:h-12 [&_button]:h-12">
         <a
           href={`https://wa.me/?text=${convite}`}
@@ -600,7 +640,7 @@ function Fim({ r, onRecomecar }: { r: Respostas; onRecomecar: () => void }) {
         </Button>
       </div>
       <Button variant="ghost" onClick={onRecomecar} className="mt-3">
-        Inscrever outra rede
+        Fazer outro pré-cadastro
       </Button>
     </div>
   );

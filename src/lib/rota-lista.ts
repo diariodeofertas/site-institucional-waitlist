@@ -2,8 +2,9 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { Segmento } from "@/conteudo/lista-espera";
 
 /* ---------------------------------------------------------------------------
-   O quiz da lista de espera tem endereço próprio, /lista-de-espera (como o
-   /formulario do site da Upside). Dá para pôr o link direto num anúncio ou
+   O quiz do pré-cadastro tem endereço próprio, /pre-cadastro (como o
+   /formulario do site da Upside). O endereço antigo, /lista-de-espera, ainda
+   abre o quiz: o link já foi divulgado, e ele vira /pre-cadastro ao carregar. Dá para pôr o link direto num anúncio ou
    mandar pelo WhatsApp, e o Voltar do navegador fecha o quiz. Ele abre por
    cima da página e mantém a query (utm_source…), para a inscrição saber de
    onde a pessoa veio.
@@ -12,7 +13,12 @@ import type { Segmento } from "@/conteudo/lista-espera";
    irParaLista({ segmento: "farmacia" })    segmento já respondido: começa na 2ª pergunta
 --------------------------------------------------------------------------- */
 
-export const CAMINHO_LISTA = "/lista-de-espera";
+export const CAMINHO_LISTA = "/pre-cadastro";
+const CAMINHO_ANTIGO = "/lista-de-espera";
+
+if (window.location.pathname.replace(/\/+$/, "") === CAMINHO_ANTIGO) {
+  window.history.replaceState(window.history.state, "", CAMINHO_LISTA + window.location.search + window.location.hash);
+}
 
 export interface AbrirLista {
   segmento?: Segmento;
@@ -52,7 +58,7 @@ function assinar(avisar: () => void) {
   };
 }
 
-/** true enquanto o endereço é /lista-de-espera */
+/** true enquanto o endereço é /pre-cadastro */
 export function useListaAberta(): boolean {
   return useSyncExternalStore(assinar, naLista, () => false);
 }

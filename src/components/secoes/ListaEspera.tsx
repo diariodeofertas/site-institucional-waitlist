@@ -1,15 +1,17 @@
-import { ArrowRight, Store } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { IMG } from "@/conteudo/imagens";
-import { LANCAMENTO, MARCA, SEGMENTOS_SITE } from "@/conteudo/site";
+import { LANCAMENTO, MARCA, OUTROS_SEGMENTOS, SEGMENTOS_SITE } from "@/conteudo/site";
 import { irParaLista } from "@/lib/rota-lista";
+import { cn } from "@/lib/format";
 import { Container, Foto, TituloSecao } from "@/components/base";
 import { ListaBeneficios } from "@/components/lista/QuizListaEspera";
 
 /* ---------------------------------------------------------------------------
-   Lista de espera (#lista). A inscrição é um quiz, uma pergunta por vez, que
-   abre por cima da página em /lista-de-espera (components/lista/QuizListaEspera.tsx).
+   Pré-cadastro (#lista). A inscrição é um quiz, uma pergunta por vez, que
+   abre por cima da página em /pre-cadastro (components/lista/QuizListaEspera.tsx).
    Aqui fica a primeira pergunta, o segmento: escolher já abre o quiz na
-   segunda, com a resposta marcada.
+   segunda, com a resposta marcada. Os três segmentos do painel levam foto; os
+   outros (OUTROS_SEGMENTOS) ficam em cartões pequenos, só com texto.
 
    Os botões das outras seções também abrem o quiz, por irParaLista()
    (lib/rota-lista.ts).
@@ -27,9 +29,13 @@ export function ListaEspera() {
       <Container className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4">
           <TituloSecao
-            rotulo="Lista de espera"
-            titulo="Coloque a sua loja na lista"
-            subtitulo={`O ${MARCA} está chegando em ${LANCAMENTO.cidade} e região. Responda algumas perguntas rápidas, entre na lista e anuncie de graça nos primeiros ${LANCAMENTO.diasGratis} dias.`}
+            rotulo="Pré-cadastro"
+            titulo={
+              <>
+                Faça o <span className="whitespace-nowrap">pré-cadastro</span> da sua loja
+              </>
+            }
+            subtitulo={`O ${MARCA} está chegando em ${LANCAMENTO.cidade} e região. Responda algumas perguntas rápidas, faça o pré-cadastro e anuncie de graça nos primeiros ${LANCAMENTO.diasGratis} dias.`}
           />
           <ListaBeneficios className="mt-7" />
         </div>
@@ -49,26 +55,32 @@ export function ListaEspera() {
                   <span className="text-headline font-semibold text-fg">{s.titulo}</span>
                   <span className="mt-1 text-body-2 text-muted">{s.texto}</span>
                   <span className="mt-auto inline-flex items-center gap-1 pt-3 text-body font-semibold text-primary">
-                    Entrar na lista <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                    Fazer pré-cadastro <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </span>
                 </span>
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => irParaLista({ segmento: "outro" })}
-            className="group focus-ring control mt-4 flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-control-hover"
-          >
-            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-surface text-fg">
-              <Store className="size-5" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-body font-semibold text-fg">Minha loja é de outro segmento</span>
-              <span className="mt-0.5 block text-body-2 text-muted">Entre na lista mesmo assim: os pedidos ajudam a decidir os próximos.</span>
-            </span>
-            <ArrowRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-fg" />
-          </button>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {OUTROS_SEGMENTOS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => irParaLista({ segmento: s.id })}
+                className={cn(
+                  "group focus-ring control flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-control-hover",
+                  /* "outro segmento" fecha a lista, na largura toda */
+                  s.id === "outro" && "sm:col-span-2",
+                )}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-semibold text-fg">{s.titulo}</span>
+                  <span className="mt-0.5 block text-body-2 text-muted">{s.texto}</span>
+                </span>
+                <ArrowRight className="size-4 shrink-0 text-muted transition-[color,translate] duration-150 group-hover:translate-x-0.5 group-hover:text-fg" />
+              </button>
+            ))}
+          </div>
           <p className="mt-4 text-body-2 text-muted">Leva menos de 1 minuto. Usamos seus dados só para falar do lançamento.</p>
         </div>
       </Container>

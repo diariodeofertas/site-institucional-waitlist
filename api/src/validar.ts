@@ -5,9 +5,9 @@
 --------------------------------------------------------------------------- */
 
 /** Respostas de escolha do quiz: só estes ids. São os das opções em
- *  src/conteudo/lista-espera.ts e os da tabela (api/sql; o 002 traz a lista atual de divulgacao); o pnpm testar:api confere. */
+ *  src/conteudo/lista-espera.ts e os da tabela (api/sql; o 002 traz a lista atual de divulgacao e o 003, a de segmento); o pnpm testar:api confere. */
 export const RESPOSTAS = {
-  segmento: ["supermercado", "farmacia", "cosmeticos", "outro"],
+  segmento: ["supermercado", "farmacia", "cosmeticos", "acougue", "hortifruti", "bebidas", "congelados", "outro"],
   lojas: ["1", "2-5", "6-20", "mais-20"],
   divulgacao: ["encarte", "whatsapp", "redes-sociais", "google", "radio-tv", "site-app", "outros", "nao-divulga"],
   cargo: ["dono", "gerente", "marketing", "outro"],

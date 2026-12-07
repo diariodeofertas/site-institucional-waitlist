@@ -5,12 +5,12 @@ import { Marca } from "@/components/layout";
 import { Container, rolarPara } from "@/components/base";
 import { irParaLista } from "@/lib/rota-lista";
 
-/** Cabeçalho fixo: marca, âncoras das seções e a chamada para a lista de espera. */
+/** Cabeçalho fixo: marca, âncoras das seções e a chamada para o pré-cadastro. */
 export function Cabecalho() {
   const itensMenu: MenuItem[] = [
     ...SECOES.map((s) => ({ label: s.label, onClick: () => rolarPara(s.id) })),
     { divider: true },
-    { label: "Entrar na lista de espera", onClick: () => irParaLista() },
+    { label: "Fazer pré-cadastro", onClick: () => irParaLista() },
   ];
 
   return (
@@ -35,7 +35,7 @@ export function Cabecalho() {
           {/* abaixo de 360 px o logo e o botão não cabem juntos: a chamada fica no menu */}
           <span className="contents max-[359px]:hidden">
             <Button variant="primary" onClick={() => irParaLista()}>
-              Entrar na lista
+              Fazer pré-cadastro
             </Button>
           </span>
           <span className="lg:hidden">

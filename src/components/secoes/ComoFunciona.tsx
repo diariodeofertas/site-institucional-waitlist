@@ -8,7 +8,7 @@ export function ComoFunciona() {
   return (
     <section id="como-funciona" className="bg-brand-tint py-16 sm:py-24">
       <Container>
-        <TituloSecao rotulo="Como funciona" titulo="Da planilha de ofertas ao celular do cliente em três passos" centro />
+        <TituloSecao rotulo="Como funciona" titulo="Das ofertas da sua loja ao celular do cliente em três passos" centro />
 
         <ol className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-3">
           {PASSOS.map((p) => (

@@ -1,6 +1,6 @@
 # Diário de Ofertas · site do lojista
 
-Site de uma página (React 19 + Vite 7 + TypeScript + Tailwind v4) que apresenta o Diário de Ofertas para quem anuncia e capta a lista de espera dos lojistas. Publicado em `lojista.diariodeofertas.com.br`. O nome está em `MARCA` (`src/conteudo/site.ts`) e no `index.html`; nunca escreva o nome do produto direto num texto. Como rodar e onde está cada coisa: `README.md`. Lista de espera: `docs/LISTA-DE-ESPERA.md`.
+Site de uma página (React 19 + Vite 7 + TypeScript + Tailwind v4) que apresenta o Diário de Ofertas para quem anuncia e capta o pré-cadastro dos lojistas (no código e no banco ainda se chama "lista de espera": `lista_espera`, `irParaLista()`). Publicado em `lojista.diariodeofertas.com.br`. O nome está em `MARCA` (`src/conteudo/site.ts`) e no `index.html`; nunca escreva o nome do produto direto num texto. Como rodar e onde está cada coisa: `README.md`. Lista de espera: `docs/LISTA-DE-ESPERA.md`.
 
 O molde é o site institucional do Seja Seu Guia (`clientes/clayton-ari/demo/clayton-ari-meu-guia-site`). O produto é o do protótipo ao lado (`../diario-de-ofertas-prototipo`): leia o `CLAUDE.md` de lá para o domínio (rede, loja, campanha, destaques, cobrança).
 
@@ -34,7 +34,8 @@ O molde é o site institucional do Seja Seu Guia (`clientes/clayton-ari/demo/cla
 - Textos, preços, recursos do painel e dúvidas: `src/conteudo/site.ts`. Perguntas do quiz: `src/conteudo/lista-espera.ts`. Não espalhe dados pelas seções.
 - Os preços (`PRECOS`) são os do protótipo (`DEFAULT_PRICING` em `src/shared/data/mock.js`). A conta da calculadora (`custoCampanha`) é a mesma do `campaignCost()` de lá: produtos × dias × tarifa da faixa × lojas, com a tarifa arredondada ao centavo.
 - Diga **"rede"** e **"loja"**, nunca "mercado" (o produto atende farmácia e cosméticos também). Quem compra é o **"cliente"** ou o **"consumidor"**.
-- Não prometa o que o produto não faz: o app não vende online e não tem GPS. O lançamento é em Uberlândia, sem data, e quem entra na lista de espera anuncia de graça nos primeiros 30 dias (`LANCAMENTO` em `src/conteudo/site.ts`: use a constante, não escreva a cidade nem os dias direto no texto). As outras cidades vêm depois, uma de cada vez, sem ordem prometida.
+- Não prometa o que o produto não faz: o app não vende online e não tem GPS. O lançamento é em Uberlândia, sem data, e quem faz o pré-cadastro anuncia de graça nos primeiros 30 dias (`LANCAMENTO` em `src/conteudo/site.ts`: use a constante, não escreva a cidade nem os dias direto no texto). As outras cidades vêm depois, uma de cada vez, sem ordem prometida.
+- **O nome é "pré-cadastro"**, não "lista de espera" (troca do cliente em 07/12/2026). Botões: "Fazer pré-cadastro"; o último do quiz: "Concluir pré-cadastro". O cliente escreveu alguns textos com ponto de exclamação (título do painel, preços, confirmação): ficam como ele mandou.
 - A pergunta da cidade completa com os municípios do IBGE (`src/conteudo/cidades.json`, gerado por `node scripts/cidades.mjs`; não edite à mão) e grava "Cidade - UF". Não ponha botões de cidade de volta.
 - Português do Brasil, frases curtas, sem ponto de exclamação; botões dizem a ação.
 
@@ -42,7 +43,7 @@ O molde é o site institucional do Seja Seu Guia (`clientes/clayton-ari/demo/cla
 
 PostgreSQL + API Hono (`api/`), tudo no Railway, num serviço só: o servidor Hono serve o site (`dist/`) e a API (`/api`).
 
-A inscrição é um **quiz**, uma pergunta por tela. Ele abre por cima da página no endereço `/lista-de-espera`. Onde está cada parte:
+A inscrição é um **quiz**, uma pergunta por tela. Ele abre por cima da página no endereço `/pre-cadastro`. O endereço antigo, `/lista-de-espera`, já divulgado, ainda abre o quiz e vira `/pre-cadastro` ao carregar (`lib/rota-lista.ts`). Onde está cada parte:
 - perguntas: `src/conteudo/lista-espera.ts`;
 - tela: `components/lista/QuizListaEspera.tsx`, montada em `main.tsx`;
 - endereço: `lib/rota-lista.ts`. Todo botão da lista chama `irParaLista()`, às vezes com o segmento; a página não tem formulário.

@@ -27,7 +27,7 @@ export const DESTINO: Destino = API ? "api" : "demonstracao";
 export const CHAVE_DEMO = "diario-ofertas-lojista-lista-espera";
 const TEMPO_LIMITE_MS = 12000;
 const ERRO_REDE = "Não conseguimos falar com o servidor. Confira sua conexão e tente de novo.";
-const ERRO_SERVIDOR = "A lista de espera não respondeu agora. Tente de novo em alguns minutos.";
+const ERRO_SERVIDOR = "Não foi possível concluir o pré-cadastro agora. Tente de novo em alguns minutos.";
 const ERRO_LIMITE = "Muitas inscrições seguidas deste endereço. Tente de novo em alguns minutos.";
 
 /** a linha que é salva: as respostas do quiz + de onde a pessoa veio (UTM) */

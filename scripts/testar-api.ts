@@ -33,7 +33,7 @@ function esperar(cond: boolean, msg: string) {
 await caso("migração roda e é idempotente", async () => {
   await migrar(sql);
   const arquivos = await migrar(sql);
-  esperar(arquivos.join() === "001_lista_espera.sql,002_divulgacao_google_outros.sql", `migrações: ${arquivos}`);
+  esperar(arquivos.join() === "001_lista_espera.sql,002_divulgacao_google_outros.sql,003_segmentos_novos.sql", `migrações: ${arquivos}`);
 });
 
 await caso("as opções do quiz (site) são as que a API aceita", async () => {
@@ -55,6 +55,16 @@ const linhas = async (email: string) => sql`select * from lista_espera where ema
 
 /** uma inscrição completa e válida; cada caso troca o que quer testar */
 const base = { segmento: "supermercado", rede: "Supermercado Bom Preço", lojas: "2-5", cidade: "Uberlândia", nome: "Carlos Menezes", cargo: "dono", whatsapp: "(34) 99876-5432" };
+
+await caso("os segmentos novos (açougue, hortifrúti, bebidas, congelados) entram", async () => {
+  for (const segmento of ["acougue", "hortifruti", "bebidas", "congelados"]) {
+    const email = `${segmento}@exemplo.com`;
+    const r = await inscrever({ ...base, segmento, email });
+    esperar(r.status === 204, `${segmento}: status ${r.status}`);
+    const [l] = await linhas(email);
+    esperar(l?.segmento === segmento, `${segmento}: ${JSON.stringify(l)}`);
+  }
+});
 
 await caso("GET /api/saude responde 200", async () => {
   const r = await app.request("/api/saude");
@@ -150,8 +160,8 @@ await caso("CSV com senha: separado por ;, com BOM, sem fórmula", async () => {
   const texto = new TextDecoder().decode(bytes);
   esperar(texto.startsWith("criado_em;rede;segmento;lojas;cidade;divulgacao;nome;cargo;email;whatsapp;utm_source;utm_medium;utm_campaign"), texto.slice(0, 140));
   const corpo = texto.split("\r\n").slice(1).filter(Boolean);
-  /* 4 inscrições dos casos acima + 5 do limite por IP */
-  esperar(corpo.length === 9, `${corpo.length} linhas`);
+  /* 4 inscrições dos casos acima + 4 dos segmentos novos + 5 do limite por IP */
+  esperar(corpo.length === 13, `${corpo.length} linhas`);
   esperar(corpo.every((l) => l.split(";").every((cel) => !/^[=+\-@]/.test(cel))), "célula começando com fórmula");
   const carlos = corpo.find((l) => l.includes("carlos@bompreco.com.br")) ?? "";
   esperar(carlos.includes(";Supermercado Bom Preço;supermercado;2-5;Uberlândia;encarte, whatsapp;Carlos Menezes;dono;"), carlos);

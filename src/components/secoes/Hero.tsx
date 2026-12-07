@@ -23,10 +23,10 @@ export function Hero() {
                 <span className="absolute inset-0 animate-ping rounded-full bg-sun-deep opacity-70" />
                 <span className="relative size-2 rounded-full bg-sun-deep" />
               </span>
-              Lançamento em {LANCAMENTO.cidade}
+              Lançamento em {LANCAMENTO.cidade} e região
             </span>
             <span className="max-sm:sr-only">·</span>
-            <span className="max-sm:text-muted">Lista de espera aberta para lojistas</span>
+            <span className="max-sm:text-muted">Pré-cadastro aberto para lojistas</span>
           </p>
 
           <h1 className="display mt-6 text-[38px] leading-[42px] text-balance text-brand sm:text-[52px] sm:leading-[56px] xl:text-[60px] xl:leading-[66px] dark:text-fg">
@@ -34,7 +34,7 @@ export function Hero() {
             no celular do cliente
           </h1>
           <p className="mt-5 max-w-[720px] text-headline font-normal text-pretty text-muted sm:mt-6 sm:text-title-3">
-            No {MARCA}, quem mora na sua cidade vê as ofertas das lojas num só lugar e vai até a loja comprar. Você monta a campanha no painel e acompanha quantas pessoas viram.
+            No {MARCA}, seus produtos em oferta chegam a quem mora perto da sua loja, e o cliente vai até você comprar. No painel, você monta a campanha em minutos e acompanha o alcance e o resultado de cada oferta.
           </p>
 
           <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row [&_button]:h-12 [&_button]:px-6">

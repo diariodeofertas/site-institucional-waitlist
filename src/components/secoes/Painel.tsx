@@ -43,9 +43,9 @@ function Chamada() {
   return (
     <div className="flex flex-col items-start justify-center rounded-card bg-brand-tint p-5 sm:p-6">
       <p className="text-title-3 font-semibold text-fg">Quer ver o painel funcionando?</p>
-      <p className="mt-1.5 text-body text-muted">Entre na lista e nossa equipe mostra para você.</p>
+      <p className="mt-1.5 text-body text-muted">Faça o pré-cadastro e nossa equipe mostra para você.</p>
       <Button variant="primary" size="lg" onClick={() => irParaLista()} className="mt-5 max-sm:w-full">
-        Entrar na lista de espera
+        Fazer pré-cadastro
       </Button>
     </div>
   );
@@ -56,7 +56,7 @@ export function Painel() {
   return (
     <section id="painel" className="py-16 sm:py-24">
       <Container>
-        <TituloSecao rotulo="O painel da rede" titulo="Tudo o que a sua loja precisa para anunciar, num lugar só" />
+        <TituloSecao rotulo="O painel da rede" titulo="Tudo o que a sua loja precisa para anunciar, em um só lugar!" />
 
         <div className="mt-8 grid grid-cols-1 gap-6 sm:mt-10 sm:gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">

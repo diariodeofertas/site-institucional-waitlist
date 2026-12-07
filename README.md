@@ -1,6 +1,6 @@
 # Diário de Ofertas · site do lojista
 
-Site de uma página que apresenta o **Diário de Ofertas** para quem anuncia (supermercados, farmácias e lojas de cosméticos) e capta a **lista de espera** dos lojistas. Vai ser publicado em **lojista.diariodeofertas.com.br**.
+Site de uma página que apresenta o **Diário de Ofertas** para quem anuncia (supermercados, farmácias, cosméticos, açougues, hortifrútis, distribuidoras de bebidas, congelados…) e capta o **pré-cadastro** dos lojistas (no código, "lista de espera"). Vai ser publicado em **lojista.diariodeofertas.com.br**.
 
 Segue o molde do site institucional do Seja Seu Guia (`clientes/clayton-ari/demo/clayton-ari-meu-guia-site`): React 19 + Vite 7 + TypeScript + Tailwind v4, kit de componentes copiado do app e a lista de espera num quiz que grava em PostgreSQL por uma API Hono. Aqui o kit é o **Clean Clinic** do B2B do protótipo (`../diario-de-ofertas-prototipo/src/b2b`), com as cores da marca por cima.
 
@@ -30,7 +30,7 @@ Sem configuração, a lista de espera roda em **modo demonstração** (guarda no
 6. **Quanto custa**: a tabela progressiva e uma calculadora (produtos × dias × tarifa × lojas), mais o preço do banner e da vitrine.
 7. **Lista de espera**, **Dúvidas**, chamada final e rodapé.
 
-**A lista de espera é um quiz**, uma pergunta por tela, como o `/formulario` do site da Upside. Ele abre por cima da página no endereço `/lista-de-espera`, que também serve de link direto para anúncios e para os representantes mandarem pelo WhatsApp. São nove perguntas: segmento, nome da rede, quantas lojas, cidade, como divulga hoje (opcional), nome, função, e-mail e WhatsApp.
+**A lista de espera é um quiz**, uma pergunta por tela, como o `/formulario` do site da Upside. Ele abre por cima da página no endereço `/pre-cadastro` (o antigo `/lista-de-espera` redireciona), que também serve de link direto para anúncios e para os representantes mandarem pelo WhatsApp. São nove perguntas: segmento, nome da rede, quantas lojas, cidade, como divulga hoje (opcional), nome, função, e-mail e WhatsApp.
 
 Todo botão da lista chama `irParaLista()`. Os cartões de segmento da seção da lista já abrem o quiz na segunda pergunta, com o segmento marcado.
 
@@ -75,7 +75,7 @@ Estes pontos vieram do protótipo ou foram supostos. Estão todos em `src/conteu
 
 - **Preços** (`PRECOS`): R$ 0,33 por produto por dia por loja, com a tabela progressiva, banner a R$ 15,00 e vitrine a R$ 5,00 por dia. São os do protótipo (`DEFAULT_PRICING`). A página avisa que são valores de lançamento e podem mudar.
 - **Contato** (`EMPRESA`): `contato@diariodeofertas.com.br` e o endereço do site do consumidor são suposições.
-- **Lançamento** (`LANCAMENTO` em `src/conteudo/site.ts`): o app estreia em Uberlândia e quem entra na lista de espera anuncia de graça nos primeiros 30 dias. O site não promete data nem a ordem das próximas cidades.
+- **Lançamento** (`LANCAMENTO` em `src/conteudo/site.ts`): o app estreia em Uberlândia e quem faz o pré-cadastro anuncia de graça nos primeiros 30 dias. O site não promete data nem a ordem das próximas cidades.
 - **Cidade no quiz**: o campo completa com os municípios do Brasil enquanto a pessoa digita e grava "Cidade - UF" (`Uberlândia - MG`). A lista é `src/conteudo/cidades.json`, gerada do IBGE por `node scripts/cidades.mjs`, e só é baixada quando o quiz abre.
 - **Política de privacidade**: o site ainda não tem. Publique uma (revisada pelo jurídico) antes de abrir a lista ao público. Veja a seção LGPD em `docs/LISTA-DE-ESPERA.md`.
 

@@ -1,5 +1,5 @@
 import { semFormula } from "@/lib/validar";
-import { MARCA } from "./site";
+import { MARCA, OUTROS_SEGMENTOS } from "./site";
 
 /* ---------------------------------------------------------------------------
    Quiz da lista de espera do lojista: as perguntas, na ordem, com textos e
@@ -17,12 +17,13 @@ export interface Opcao<T extends string = string> {
   descricao?: string;
 }
 
-/** os segmentos que a plataforma atende (SEGMENTS do protótipo) + "outro", para medir o interesse */
+/** os segmentos que a plataforma atende (SEGMENTS do protótipo), os que o site já anuncia
+ *  (OUTROS_SEGMENTOS, com o mesmo texto da seção #lista) e "outro", para medir o interesse */
 export const SEGMENTOS = [
-  { id: "supermercado", rotulo: "Supermercado ou atacarejo", descricao: "Mercearia, hortifruti, açougue, bebidas" },
+  { id: "supermercado", rotulo: "Supermercado ou atacarejo", descricao: "Mercearia, limpeza, padaria e mais" },
   { id: "farmacia", rotulo: "Farmácia ou drogaria", descricao: "Higiene, beleza e cuidados" },
   { id: "cosmeticos", rotulo: "Cosméticos e perfumaria", descricao: "Beleza, cabelo, maquiagem" },
-  { id: "outro", rotulo: "Outro tipo de loja", descricao: "Entre mesmo assim: a lista ajuda a decidir os próximos" },
+  ...OUTROS_SEGMENTOS.map((s) => ({ id: s.id, rotulo: s.titulo, descricao: s.texto })),
 ] as const satisfies readonly Opcao[];
 
 export const LOJAS = [
@@ -70,7 +71,7 @@ export interface Respostas {
 
 export type IdPergunta = keyof Respostas;
 
-/** texto fixo ou que usa uma resposta anterior ("Carlos, qual é o seu melhor e-mail?") */
+/** texto fixo ou que usa uma resposta anterior ("Carlos, qual é a sua função na loja?") */
 type Texto = string | ((r: Respostas) => string);
 
 interface Base {
@@ -158,14 +159,14 @@ export const PERGUNTAS: Pergunta[] = [
   {
     id: "email",
     tipo: "email",
-    titulo: "Qual é o seu melhor e-mail?",
+    titulo: "Qual é o seu e-mail?",
     descricao: `É por ele que avisamos quando o ${MARCA} abrir na sua cidade.`,
     placeholder: "voce@sualoja.com.br",
   },
   {
     id: "whatsapp",
     tipo: "whatsapp",
-    titulo: "E o WhatsApp para a nossa equipe chamar?",
+    titulo: "E qual é o WhatsApp para a nossa equipe falar com você?",
     placeholder: "(99) 99999-9999",
     erro: "Informe o WhatsApp",
   },

@@ -30,7 +30,7 @@ export const SECOES = [
   { id: "duvidas", label: "Dúvidas" },
 ] as const;
 
-/** o lançamento: a cidade onde o app estreia e os dias de campanha grátis de quem entrou na lista de espera */
+/** o lançamento: a cidade onde o app estreia e os dias de campanha grátis de quem fez o pré-cadastro */
 export const LANCAMENTO = { cidade: "Uberlândia", uf: "MG", diasGratis: 30 } as const;
 
 /* --------------------------------- motivos --------------------------------- */
@@ -44,17 +44,17 @@ export const MOTIVOS = [
   {
     id: "na-hora",
     titulo: "Mudou o preço, mudou no app",
-    texto: "Ajuste a oferta ou desligue o produto que acabou. O app atualiza na hora, sem reimprimir nada.",
+    texto: "Ajuste a oferta ou pause o produto que acabou. O app atualiza na hora, sem reimprimir nada.",
   },
   {
     id: "resultado",
     titulo: "Você sabe o que deu resultado",
-    texto: "Quantas pessoas viram cada produto, quantas abriram e quantas puseram na lista de compras.",
+    texto: "Veja o alcance de cada produto: quantas pessoas viram, quantas abriram e quantas adicionaram à lista de compras.",
   },
   {
     id: "loja",
     titulo: "A venda continua no seu caixa",
-    texto: "Cada oferta leva o cliente até a loja: como chegar, ligar e WhatsApp. O app não vende online.",
+    texto: "Cada oferta leva o cliente até a loja: como chegar, ligar e WhatsApp. Ele vê no app e compra na sua loja.",
   },
 ] as const;
 
@@ -69,12 +69,12 @@ export const PASSOS = [
   {
     n: "2",
     titulo: "Monte a campanha",
-    texto: "Escolha os produtos no catálogo, ponha o preço da oferta e marque os dias e as lojas.",
+    texto: "Escolha os produtos no catálogo, informe o preço da oferta e defina os dias e as lojas.",
   },
   {
     n: "3",
     titulo: "Acompanhe o resultado",
-    texto: "A campanha entra no app na data marcada e você vê os números de cada produto.",
+    texto: "A campanha entra no app na data marcada, e você vê o resultado e o alcance de cada produto.",
   },
 ] as const;
 
@@ -94,7 +94,7 @@ export const RECURSOS: Array<{ id: IdRecurso; titulo: string; texto: string; ite
     id: "precos",
     titulo: "Ajuste a oferta com a campanha no ar",
     texto: "Preço, texto e estoque mudam na hora, sem refazer a campanha e sem pagar de novo.",
-    itens: ["Clique no preço para ajustar", "Acabou o estoque? Desligue o produto e ele sai do app", "Pause, prorrogue ou inclua produtos quando quiser"],
+    itens: ["Clique no preço para ajustar", "Acabou o estoque? Pause o produto e ele sai do app na hora", "Pause, prorrogue ou inclua produtos quando quiser"],
   },
   {
     id: "desempenho",
@@ -122,8 +122,8 @@ export const RECURSOS: Array<{ id: IdRecurso; titulo: string; texto: string; ite
 export const CAMINHO_CLIENTE = [
   {
     id: "cidade",
-    titulo: "Abre o app na cidade dele",
-    texto: "Escolhe a cidade e, se quiser, o bairro. Só aparecem as lojas de lá.",
+    titulo: "O cliente abre o app",
+    texto: "Escolhe a região, e vê as ofertas disponíveis.",
   },
   {
     id: "ofertas",
@@ -132,7 +132,7 @@ export const CAMINHO_CLIENTE = [
   },
   {
     id: "lista",
-    titulo: "Põe na lista de compras",
+    titulo: "Adiciona à lista de compras",
     texto: "Cada oferta mostra o preço, o desconto e até quando vale.",
   },
   {
@@ -148,6 +148,15 @@ export const SEGMENTOS_SITE = [
   { id: "supermercado", titulo: "Supermercados e atacarejos", texto: "Do encarte da semana à oferta relâmpago do hortifruti." },
   { id: "farmacia", titulo: "Farmácias e drogarias", texto: "Higiene, cuidados e as promoções do mês." },
   { id: "cosmeticos", titulo: "Cosméticos e perfumarias", texto: "Lançamentos e kits com o preço de quem está perto." },
+] as const;
+
+/** os outros segmentos, sem foto, em cartões pequenos. Os ids são os do quiz (SEGMENTOS em conteudo/lista-espera.ts) */
+export const OUTROS_SEGMENTOS = [
+  { id: "acougue", titulo: "Açougues e casas de carne", texto: "Os cortes da semana e o churrasco do fim de semana." },
+  { id: "hortifruti", titulo: "Hortifrútis e sacolões", texto: "Frutas, verduras e legumes fresquinhos com o preço do dia." },
+  { id: "bebidas", titulo: "Distribuidoras de bebidas", texto: "Cerveja, refrigerante e água para a festa e para o dia a dia." },
+  { id: "congelados", titulo: "Congelados e frios", texto: "Pratos prontos, salgados, sorvetes e açaí com preço de oferta." },
+  { id: "outro", titulo: "Minha loja é de outro segmento", texto: "Faça o pré-cadastro mesmo assim: os pedidos ajudam a decidir os próximos." },
 ] as const;
 
 /* --------------------------------- preços ---------------------------------- */
@@ -212,21 +221,21 @@ export const DUVIDAS = [
   {
     id: "segmento",
     q: "Minha loja não é supermercado. Posso anunciar?",
-    a: "Farmácias, drogarias e lojas de cosméticos também anunciam, cada uma com as categorias do seu segmento. Se a sua loja é de outro tipo, entre na lista mesmo assim: os pedidos ajudam a decidir os próximos segmentos.",
+    a: `Pode sim. O ${MARCA} é para o varejo da cidade: supermercados, farmácias, lojas de cosméticos, hortifrútis, açougues, padarias, pet shops, distribuidoras de bebidas, lojas de açaí e outros. Cada segmento tem as suas próprias categorias. Faça o pré-cadastro e escolha o seu ramo.`,
   },
   {
     id: "cidades",
     q: "Em quais cidades o app vai funcionar?",
-    a: `O app estreia em ${LANCAMENTO.cidade} (${LANCAMENTO.uf}). Depois vamos abrir outras cidades, uma de cada vez. Se a sua loja fica em outra cidade, entre na lista de espera mesmo assim: os pedidos ajudam a decidir para onde vamos depois.`,
+    a: `O app estreia em ${LANCAMENTO.cidade} (${LANCAMENTO.uf}). Depois vamos abrir outras cidades, uma de cada vez. Se a sua loja fica em outra cidade, faça o pré-cadastro mesmo assim: os pedidos ajudam a decidir para onde vamos depois.`,
   },
   {
     id: "pagamento",
     q: "Como é o pagamento?",
-    a: `Para quem entrou na lista de espera, as campanhas são grátis nos primeiros ${LANCAMENTO.diasGratis} dias a partir do lançamento do app ao consumidor. Depois, o pagamento é por campanha, por ${PRECOS.pagamento}, direto pelo painel. A campanha entra no app assim que o pagamento é confirmado.`,
+    a: `Para quem fez o pré-cadastro, as campanhas são grátis nos primeiros ${LANCAMENTO.diasGratis} dias a partir do lançamento do app ao consumidor. Depois, o pagamento é por campanha, por ${PRECOS.pagamento}, direto pelo painel. A campanha entra no app assim que o pagamento é confirmado.`,
   },
   {
     id: "depois",
-    q: "O que acontece depois que eu entrar na lista?",
+    q: "O que acontece depois do pré-cadastro?",
     a: `Se a sua loja é de ${LANCAMENTO.cidade}, uma pessoa da nossa equipe chama você no WhatsApp antes do lançamento para criar a conta da rede e montar a primeira campanha, que já entra no período grátis. Se é de outra cidade, você recebe o aviso por e-mail e WhatsApp quando o app chegar aí.`,
   },
 ] as const;

@@ -1,4 +1,4 @@
-/* Teste de ponta a ponta do quiz da lista de espera, no navegador.
+/* Teste de ponta a ponta do quiz do pré-cadastro, no navegador.
    node scripts/e2e-lista.mjs [url] [pasta-das-capturas]
    ex.: node scripts/e2e-lista.mjs http://localhost:5212/ .shots/e2e        (modo demonstração: confere o localStorage)
         ADMIN_SENHA=… node scripts/e2e-lista.mjs http://localhost:8788/     (com a API: confere no Postgres, pelo CSV)
@@ -44,7 +44,7 @@ const esperar = (cond, msg) => {
   if (!cond) throw new Error(msg);
 };
 
-const quiz = page.locator('[role="dialog"][aria-label="Lista de espera"]');
+const quiz = page.locator('[role="dialog"][aria-label="Pré-cadastro"]');
 const titulo = quiz.locator("#quiz-titulo");
 const naPergunta = (texto) => titulo.filter({ hasText: texto }).waitFor({ timeout: 4000 });
 const botao = (nome) => quiz.getByRole("button", { name: nome, exact: true }).click();
@@ -79,23 +79,23 @@ async function loja({ segmento = "Supermercado", rede, lojas = "Uma loja", cidad
   await page.keyboard.press("Enter");
   await naPergunta("qual é a sua função na loja");
   await quiz.getByRole("radio", { name: new RegExp(cargo) }).click();
-  await naPergunta("Qual é o seu melhor e-mail");
+  await naPergunta("Qual é o seu e-mail");
   await campo("email").fill(email);
   await page.keyboard.press("Enter");
-  await naPergunta("E o WhatsApp para a nossa equipe chamar");
+  await naPergunta("E qual é o WhatsApp para a nossa equipe falar com você");
   await campo("whatsapp").fill(whatsapp);
-  await botao("Entrar na lista");
+  await botao("Concluir pré-cadastro");
 }
 
 await page.goto(URL, { waitUntil: "networkidle" });
 await page.evaluate((chave) => localStorage.removeItem(chave), CHAVE);
 
-await passo("botão do cabeçalho abre o quiz em /lista-de-espera, nas boas-vindas", async () => {
-  await page.getByRole("banner").getByRole("button", { name: "Entrar na lista" }).click();
+await passo("botão do cabeçalho abre o quiz em /pre-cadastro, nas boas-vindas", async () => {
+  await page.getByRole("banner").getByRole("button", { name: "Fazer pré-cadastro" }).click();
   await quiz.getByRole("button", { name: "Começar" }).waitFor({ timeout: 3000 });
-  esperar((await caminho()) === "/lista-de-espera", `endereço ${await caminho()}`);
+  esperar((await caminho()) === "/pre-cadastro", `endereço ${await caminho()}`);
   esperar((await focado()) === "Começar", `foco em ${await focado()}`);
-  esperar((await page.title()).startsWith("Lista de espera"), `título ${await page.title()}`);
+  esperar((await page.title()).startsWith("Pré-cadastro"), `título ${await page.title()}`);
   await foto("1-boas-vindas.png");
 });
 
@@ -112,8 +112,8 @@ await passo("Esc fecha o quiz, devolve o foco e o endereço; abrir de novo conti
   await page.keyboard.press("Escape");
   await quiz.waitFor({ state: "detached", timeout: 3000 });
   esperar((await caminho()) === "/", `endereço ${await caminho()}`);
-  esperar((await focado()) === "Entrar na lista", `foco em ${await focado()}`);
-  await page.getByRole("banner").getByRole("button", { name: "Entrar na lista" }).click();
+  esperar((await focado()) === "Fazer pré-cadastro", `foco em ${await focado()}`);
+  await page.getByRole("banner").getByRole("button", { name: "Fazer pré-cadastro" }).click();
   await naPergunta("Qual é o nome da rede ou da loja");
 });
 
@@ -191,42 +191,42 @@ await passo("nome vazio e e-mail inválido são recusados", async () => {
   await page.keyboard.press("Enter");
   await naPergunta("Carlos, qual é a sua função na loja?");
   await page.keyboard.press("a");
-  await naPergunta("Qual é o seu melhor e-mail");
+  await naPergunta("Qual é o seu e-mail");
   await campo("email").fill("carlos@bompreco");
   await page.keyboard.press("Enter");
   await quiz.getByText("E-mail inválido").waitFor({ timeout: 2000 });
   await foto("6-email-invalido.png");
   await campo("email").fill(emailLoja.toUpperCase());
   await page.keyboard.press("Enter");
-  await naPergunta("E o WhatsApp para a nossa equipe chamar");
+  await naPergunta("E qual é o WhatsApp para a nossa equipe falar com você");
 });
 
-await passo("WhatsApp é obrigatório e tem máscara; a loja entra na lista", async () => {
-  await botao("Entrar na lista");
+await passo("WhatsApp é obrigatório e tem máscara; o pré-cadastro é concluído", async () => {
+  await botao("Concluir pré-cadastro");
   await quiz.getByText("Informe o WhatsApp").waitFor({ timeout: 2000 });
   await campo("whatsapp").fill("3498");
-  await botao("Entrar na lista");
+  await botao("Concluir pré-cadastro");
   await quiz.getByText("WhatsApp inválido").waitFor({ timeout: 2000 });
   await campo("whatsapp").fill("34998765432");
   const mascara = await campo("whatsapp").inputValue();
   esperar(mascara === "(34) 99876-5432", `máscara: ${mascara}`);
   await foto("7-whatsapp.png");
-  await botao("Entrar na lista");
-  await quiz.getByText("Supermercado Bom Preço está na lista").waitFor({ timeout: 15000 });
-  await quiz.getByText("abrir em Uberlândia").waitFor({ timeout: 2000 });
+  await botao("Concluir pré-cadastro");
+  await quiz.getByText("Supermercado Bom Preço, pré-cadastro realizado com sucesso!").waitFor({ timeout: 15000 });
+  await quiz.getByText("Juntos, montamos a sua 1ª campanha.").waitFor({ timeout: 2000 });
   await foto("8-inscrito.png");
 });
 
 await passo("o mesmo e-mail de novo recebe a mesma confirmação (não revela quem está na lista)", async () => {
-  await botao("Inscrever outra rede");
+  await botao("Fazer outro pré-cadastro");
   await loja({ rede: "Bom Preço Dois", cidade: "Uberaba", nome: "Carlos M.", email: emailLoja });
-  await quiz.getByText("Bom Preço Dois está na lista").waitFor({ timeout: 15000 });
+  await quiz.getByText("Bom Preço Dois, pré-cadastro realizado com sucesso!").waitFor({ timeout: 15000 });
 });
 
 await passo("texto começando com = ou + é limpo antes de gravar (sem fórmula na planilha)", async () => {
-  await botao("Inscrever outra rede");
+  await botao("Fazer outro pré-cadastro");
   await loja({ rede: "=Mercado Teste", cidade: "+Araguari", nome: "Ana Teste", email: emailFormula });
-  await quiz.getByText("Mercado Teste está na lista").waitFor({ timeout: 15000 });
+  await quiz.getByText("Mercado Teste, pré-cadastro realizado com sucesso!").waitFor({ timeout: 15000 });
 });
 
 await passo("na seção da lista, “Farmácias e drogarias” abre o quiz na 2ª pergunta, com o segmento marcado", async () => {
@@ -240,7 +240,7 @@ await passo("na seção da lista, “Farmácias e drogarias” abre o quiz na 2�
   await naPergunta("qual é o segmento da sua loja");
   esperar((await quiz.getByRole("radio", { name: /Farmácia ou drogaria/ }).getAttribute("aria-checked")) === "true", "segmento não veio marcado");
   await loja({ segmento: "Farmácia", rede: "Drogaria Vida", lojas: "De 6 a 20", cidade: "Uberaba", nome: "Marina Toledo", cargo: "Marketing", email: emailFarmacia, whatsapp: "3432554040" });
-  await quiz.getByText("Drogaria Vida está na lista").waitFor({ timeout: 15000 });
+  await quiz.getByText("Drogaria Vida, pré-cadastro realizado com sucesso!").waitFor({ timeout: 15000 });
   await foto("9-farmacia.png");
 });
 
@@ -257,17 +257,19 @@ await passo("campo-armadilha preenchido: finge sucesso e não envia", async () =
   await botao("Voltar");
   await quiz.locator('input[tabindex="-1"]').fill("http://spam.example");
   await loja({ rede: "Robô Mercado", cidade: "Uberlândia", nome: "Robô Teste", email: emailRobo });
-  await quiz.getByText("Robô Mercado está na lista").waitFor({ timeout: 5000 });
+  await quiz.getByText("Robô Mercado, pré-cadastro realizado com sucesso!").waitFor({ timeout: 5000 });
   esperar((await local()).length === antes, "gravou a inscrição do robô");
 });
 
 await passo("link direto com UTM: abre só o quiz, grava a origem e “Voltar ao site” carrega a página", async () => {
   await page.goto(endereco("/lista-de-espera?utm_source=representante&utm_campaign=joao"), { waitUntil: "networkidle" });
+  /* o endereço antigo ainda abre o quiz e vira /pre-cadastro, com a origem */
+  esperar((await caminho()) === "/pre-cadastro", `endereço ${await caminho()}`);
   await quiz.getByRole("button", { name: "Começar" }).waitFor({ timeout: 3000 });
   esperar((await page.locator("#lista").count()) === 0, "a página carregou por baixo do quiz");
   await botao("Começar");
   await loja({ segmento: "Cosméticos", rede: "Bella Pele", cidade: "Araguari", nome: "Bruno Dias", cargo: "Gerente", email: emailUtm });
-  await quiz.getByText("Bella Pele está na lista").waitFor({ timeout: 15000 });
+  await quiz.getByText("Bella Pele, pré-cadastro realizado com sucesso!").waitFor({ timeout: 15000 });
   await botao("Voltar ao site");
   await page.locator("#lista").waitFor({ timeout: 5000 });
   const url = await page.evaluate(() => window.location.pathname + window.location.search);
@@ -279,8 +281,8 @@ await passo("link direto com UTM: abre só o quiz, grava a origem e “Voltar ao
 const celular = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 vigiar(celular);
 await passo("celular: sem atalhos de teclado, cursor não vai sozinho para o campo, sem rolagem horizontal", async () => {
-  await celular.goto(endereco("/lista-de-espera"), { waitUntil: "networkidle" });
-  const q = celular.locator('[role="dialog"][aria-label="Lista de espera"]');
+  await celular.goto(endereco("/pre-cadastro"), { waitUntil: "networkidle" });
+  const q = celular.locator('[role="dialog"][aria-label="Pré-cadastro"]');
   await celular.waitForTimeout(400);
   await celular.screenshot({ path: `${pasta}/10-celular-boas-vindas.png` });
   await q.getByRole("button", { name: "Começar" }).tap();
@@ -298,7 +300,7 @@ await passo("celular: sem atalhos de teclado, cursor não vai sozinho para o cam
   esperar(doc.scroll <= doc.client, `rolagem horizontal (${doc.scroll} > ${doc.client})`);
 });
 await passo("celular: tocar numa cidade da lista preenche o campo, e o Continuar segue com ela", async () => {
-  const q = celular.locator('[role="dialog"][aria-label="Lista de espera"]');
+  const q = celular.locator('[role="dialog"][aria-label="Pré-cadastro"]');
   const continuar = q.getByRole("button", { name: "Continuar", exact: true });
   await q.locator("#quiz-rede").fill("Mercado do Celular");
   await continuar.tap();

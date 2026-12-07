@@ -1,4 +1,4 @@
-# Lista de espera: onde as inscrições ficam salvas
+# Pré-cadastro (lista de espera): onde as inscrições ficam salvas
 
 As inscrições vão para um **PostgreSQL**, por uma **API em Hono** que roda no mesmo servidor do site. Tudo fica no **Railway**: um serviço com este repositório (site + API) e um banco PostgreSQL.
 
@@ -11,9 +11,9 @@ Site e API no mesmo endereço: não precisa de CORS nem de um segundo repositór
 
 ## O quiz
 
-A inscrição é um quiz, uma pergunta por tela. Ele tem endereço próprio, `/lista-de-espera`:
+A inscrição é um quiz, uma pergunta por tela. Ele tem endereço próprio, `/pre-cadastro` (o antigo `/lista-de-espera` ainda funciona e redireciona):
 - quando alguém clica num botão da lista, abre por cima da página;
-- serve de link direto para anúncios e para o WhatsApp (`https://lojista.diariodeofertas.com.br/lista-de-espera?utm_source=instagram&utm_campaign=lancamento`);
+- serve de link direto para anúncios e para o WhatsApp (`https://lojista.diariodeofertas.com.br/pre-cadastro?utm_source=instagram&utm_campaign=lancamento`);
 - o Voltar do navegador e o Esc fecham o quiz, e abrir de novo continua de onde a pessoa parou.
 
 | # | Pergunta | Tipo |
@@ -37,13 +37,13 @@ Escolha única avança sozinha. No computador, Enter confirma e as letras A, B, 
 
 `rede`, `segmento`, `lojas`, `cidade`, `divulgacao`, `nome`, `cargo`, `email` (em minúsculas), `whatsapp`, a origem da visita (`utm_source`, `utm_medium`, `utm_campaign`, lidos do link) e `criado_em`.
 
-Use links com UTM para saber de onde veio cada loja. Para os representantes, um link por pessoa resolve: `https://lojista.diariodeofertas.com.br/lista-de-espera?utm_source=representante&utm_campaign=joao`. O convite por WhatsApp da tela de confirmação já vem com `utm_source=convite`.
+Use links com UTM para saber de onde veio cada loja. Para os representantes, um link por pessoa resolve: `https://lojista.diariodeofertas.com.br/pre-cadastro?utm_source=representante&utm_campaign=joao`. O convite por WhatsApp da tela de confirmação já vem com `utm_source=convite`.
 
 As respostas de escolha ficam como códigos curtos, fáceis de filtrar na planilha:
 
 | Coluna | Valores |
 |---|---|
-| `segmento` | `supermercado`, `farmacia`, `cosmeticos`, `outro` |
+| `segmento` | `supermercado`, `farmacia`, `cosmeticos`, `acougue`, `hortifruti`, `bebidas`, `congelados`, `outro` (os quatro novos vêm do `003_segmentos_novos.sql`) |
 | `lojas` | `1`, `2-5`, `6-20`, `mais-20` |
 | `divulgacao` | `encarte`, `whatsapp`, `redes-sociais`, `google`, `radio-tv`, `site-app`, `outros`, `nao-divulga` (lista no banco; no CSV, separadas por vírgula) |
 | `cargo` | `dono`, `gerente`, `marketing`, `outro` |
