@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ArrowRight, GalleryHorizontal, Gift, LayoutGrid } from "lucide-react";
 import { LANCAMENTO, PRECOS, custoCampanha, faixaDe } from "@/conteudo/site";
 import { brl, cn, plural } from "@/lib/format";
-import { Badge, Button, Card, Slider } from "@/components/ui";
+import { Badge, Button, Card, NumberInput, Slider } from "@/components/ui";
 import { Container, TituloSecao } from "@/components/base";
 import { irParaLista } from "@/lib/rota-lista";
 
@@ -10,6 +10,30 @@ import { irParaLista } from "@/lib/rota-lista";
    lojas) numa calculadora, a tabela progressiva com a faixa da simulação em
    destaque e o preço dos destaques. Os valores vêm de PRECOS (conteudo/site.ts),
    os mesmos do protótipo. */
+
+type CampoProps = { label: string; value: number; onChange: (v: number) => void; min: number; max: number; step?: number; display: string };
+
+/** Um número da simulação: régua no computador; no celular, − 123 + com o
+   número digitável (arrastar a régua com o dedo era impreciso). */
+function Campo({ label, value, onChange, min, max, step = 1, display }: CampoProps) {
+  const id = useId();
+  return (
+    <>
+      <div className="max-sm:hidden">
+        <Slider label={label} value={value} onChange={onChange} min={min} max={max} step={step} display={display} />
+      </div>
+      <div className="flex items-center justify-between gap-3 sm:hidden">
+        <label htmlFor={id} className="text-body font-medium text-fg">
+          {label}
+          <span className="block text-caption font-normal text-faint num">
+            de {min} a {max}
+          </span>
+        </label>
+        <NumberInput id={id} size="lg" integer value={value} onChange={onChange} min={min} max={max} step={step} className="w-36 shrink-0" />
+      </div>
+    </>
+  );
+}
 
 const rotuloFaixa = (f: { de: number; ate: number | null }) => (f.ate === null ? `Acima de ${f.de - 1} produtos` : f.de === 1 ? `Até ${f.ate} produtos` : `De ${f.de} a ${f.ate} produtos`);
 
@@ -96,12 +120,15 @@ export function Precos() {
         <div className="lg:col-span-7">
           <Card className="p-4 sm:p-6">
             <p className="text-title-3 font-semibold text-fg">Simule uma campanha de produtos</p>
-            <p className="mt-1 text-body text-muted">Arraste para ver quanto fica.</p>
+            <p className="mt-1 text-body text-muted">
+              <span className="max-sm:hidden">Arraste</span>
+              <span className="sm:hidden">Ajuste os números</span> para ver quanto fica.
+            </p>
 
-            <div className="mt-6 space-y-6 max-sm:space-y-7 max-sm:[&_input::-moz-range-thumb]:size-7 max-sm:[&_input::-webkit-slider-thumb]:size-7 max-sm:[&_input]:h-2">
-              <Slider label="Produtos anunciados" value={produtos} onChange={setProdutos} min={5} max={200} step={5} display={plural(produtos, "produto", "produtos")} />
-              <Slider label="Dias no ar" value={dias} onChange={setDias} min={1} max={30} display={plural(dias, "dia", "dias")} />
-              <Slider label="Lojas em que a campanha vale" value={lojas} onChange={setLojas} min={1} max={20} display={plural(lojas, "loja", "lojas")} />
+            <div className="mt-6 space-y-6 max-sm:space-y-4">
+              <Campo label="Produtos anunciados" value={produtos} onChange={setProdutos} min={5} max={200} step={5} display={plural(produtos, "produto", "produtos")} />
+              <Campo label="Dias no ar" value={dias} onChange={setDias} min={1} max={30} display={plural(dias, "dia", "dias")} />
+              <Campo label="Lojas em que a campanha vale" value={lojas} onChange={setLojas} min={1} max={20} display={plural(lojas, "loja", "lojas")} />
             </div>
 
             <div className="tile mt-6 p-4 sm:p-5">

@@ -269,6 +269,9 @@ export function NumberInput({
   suffix,
   className,
   label = "Quantidade",
+  id,
+  size = "md",
+  integer = false,
 }: {
   value: number;
   onChange: (v: number) => void;
@@ -278,28 +281,48 @@ export function NumberInput({
   suffix?: string;
   className?: string;
   label?: string;
+  /** liga o campo a um <label htmlFor> */
+  id?: string;
+  /** lg: alvos de toque maiores, para celular */
+  size?: "md" | "lg";
+  /** só aceita números inteiros (teclado numérico sem vírgula) */
+  integer?: boolean;
 }) {
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
-  const btn =
-    "flex size-7 shrink-0 items-center justify-center rounded-[7px] text-muted transition-colors hover:bg-surface-3 hover:text-fg disabled:pointer-events-none disabled:opacity-40";
+  /* O texto digitado fica num rascunho e só vale (com os limites) ao sair do
+     campo ou apertar Enter; assim dá para apagar e digitar "120" com mínimo 5. */
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft === null) return;
+    const n = Number(draft.replace(",", "."));
+    if (draft.trim() !== "" && !Number.isNaN(n)) onChange(clamp(integer ? Math.round(n) : n));
+    setDraft(null);
+  };
+  const lg = size === "lg";
+  const btn = cn(
+    "flex shrink-0 items-center justify-center text-muted transition-colors hover:bg-surface-3 hover:text-fg disabled:pointer-events-none disabled:opacity-40",
+    lg ? "size-9 rounded-[8px]" : "size-7 rounded-[7px]",
+  );
+  const icon = lg ? "size-5" : "size-4";
   return (
-    <div className={cn("field inline-flex h-9 items-center gap-1 px-1", className)}>
+    <div className={cn("field inline-flex items-center gap-1 px-1", lg ? "h-11" : "h-9", className)}>
       <button type="button" aria-label="Diminuir" className={btn} disabled={value <= min} onClick={() => onChange(clamp(value - step))}>
-        <Minus className="size-4" />
+        <Minus className={icon} />
       </button>
       <input
-        inputMode="decimal"
-        aria-label={label}
-        value={value}
-        onChange={(e) => {
-          const n = Number(e.target.value.replace(",", "."));
-          if (!Number.isNaN(n)) onChange(clamp(n));
-        }}
-        className="w-12 min-w-0 flex-1 bg-transparent text-center font-medium num text-fg outline-none"
+        id={id}
+        inputMode={integer ? "numeric" : "decimal"}
+        aria-label={id ? undefined : label}
+        value={draft ?? String(value)}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
+        onFocus={(e) => e.currentTarget.select()}
+        className={cn("w-12 min-w-0 flex-1 bg-transparent text-center font-medium num text-fg outline-none", lg && "text-headline font-semibold")}
       />
       {suffix && <span className="text-body-2 text-muted">{suffix}</span>}
       <button type="button" aria-label="Aumentar" className={btn} disabled={value >= max} onClick={() => onChange(clamp(value + step))}>
-        <Plus className="size-4" />
+        <Plus className={icon} />
       </button>
     </div>
   );
