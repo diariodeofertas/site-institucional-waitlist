@@ -3,7 +3,7 @@ import { ArrowRight, Bell, Check, ChevronLeft, CircleAlert, CircleCheck, Gift, H
 import { IMG } from "@/conteudo/imagens";
 import { LANCAMENTO, MARCA } from "@/conteudo/site";
 import { PERGUNTAS, opcional, texto, type IdPergunta, type Pergunta, type Respostas } from "@/conteudo/lista-espera";
-import { carregarCidades, chaveDe, semEstado } from "@/lib/cidades";
+import { acharCidade, carregarCidades, chaveDe, cidadesCarregadas, semEstado } from "@/lib/cidades";
 import { DESTINO, entrarNaLista } from "@/lib/lista-espera";
 import { fecharLista, useAoAbrirLista, type AbrirLista } from "@/lib/rota-lista";
 import { emailValido, fmtTelefone, semFormula, telefoneValido } from "@/lib/validar";
@@ -84,11 +84,16 @@ function validar(p: Pergunta, r: Respostas): string | null {
     case "escolha":
       return vazio ? p.erro : null;
     case "varias":
-      return null;
-    case "texto":
+      return vazio && !opcional(p) ? (p.erro ?? null) : null;
+    case "texto": {
       if (vazio) return opcional(p) ? null : (p.erro ?? null);
       /* mede o texto já limpo, o mesmo que vai ser gravado */
-      return (semFormula(v as string) ?? "").length < p.minimo ? (p.erro ?? null) : null;
+      if ((semFormula(v as string) ?? "").length < p.minimo) return p.erro ?? null;
+      /* a cidade tem de existir na lista (se a lista não chegou, aceita o texto) */
+      const cidades = p.cidades ? cidadesCarregadas() : null;
+      if (cidades?.length && !acharCidade(cidades, v as string)) return p.erroCidade ?? p.erro ?? null;
+      return null;
+    }
     case "email":
       if (vazio) return "Informe seu e-mail";
       return emailValido(v as string) ? null : "E-mail inválido. Confira se tem @ e o domínio";
@@ -130,10 +135,14 @@ function reduzir(e: Estado, a: Acao): Estado {
       if (e.fase !== "pergunta" || e.id !== a.de || e.enviando) return e;
       const lista = PERGUNTAS;
       const i = lista.findIndex((p) => p.id === e.id);
-      const erro = validar(lista[i], e.respostas);
+      const p = lista[i];
+      const erro = validar(p, e.respostas);
       if (erro) return { ...e, erro };
+      /* a cidade digitada sem escolher na lista ("uberlandia") vai gravada com o nome certo e o estado */
+      const cidade = p.tipo === "texto" && p.cidades ? acharCidade(cidadesCarregadas() ?? [], e.respostas.cidade ?? "") : null;
+      const respostas = cidade ? { ...e.respostas, cidade: cidade.rotulo } : e.respostas;
       const prox = lista[i + 1];
-      return prox ? { ...e, id: prox.id, direcao: 1, erro: null, falha: null } : { ...e, erro: null, falha: null, enviando: true };
+      return prox ? { ...e, respostas, id: prox.id, direcao: 1, erro: null, falha: null } : { ...e, respostas, erro: null, falha: null, enviando: true };
     }
 
     case "voltar": {
@@ -586,7 +595,7 @@ function Fim({ r, onRecomecar }: { r: Respostas; onRecomecar: () => void }) {
         <>Nossa equipe chama você no WhatsApp {whatsapp} para criar a conta da sua loja.</>,
         <>Juntos, montamos a sua 1ª campanha.</>,
         <>
-          Ela vai ao ar nos {LANCAMENTO.diasGratis} dias grátis do lançamento em {LANCAMENTO.cidade}.
+          A divulgação estará disponível durante os {LANCAMENTO.diasGratis} dias gratuitos da fase de lançamento do aplicativo em {LANCAMENTO.cidade}.
         </>,
       ]
     : [
@@ -595,7 +604,7 @@ function Fim({ r, onRecomecar }: { r: Respostas; onRecomecar: () => void }) {
         </>,
         <>Nossa equipe cria a conta, e montamos a sua 1ª campanha.</>,
         <>
-          Ela vai ao ar nos {LANCAMENTO.diasGratis} dias grátis do lançamento em {cidade}.
+          A divulgação estará disponível durante os {LANCAMENTO.diasGratis} dias gratuitos da fase de lançamento do aplicativo em {cidade}.
         </>,
       ];
   const site = `${window.location.origin}/?utm_source=convite&utm_medium=whatsapp`;

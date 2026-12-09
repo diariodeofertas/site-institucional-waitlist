@@ -73,7 +73,8 @@ async function loja({ segmento = "Supermercado", rede, lojas = "Uma loja", cidad
   await quiz.getByRole("option").first().waitFor({ timeout: 4000 });
   await page.keyboard.press("Enter");
   await naPergunta("Como você divulga as ofertas hoje");
-  await botao("Pular");
+  await quiz.getByRole("checkbox", { name: /Ainda não divulgo/ }).click();
+  await botao("Continuar");
   await naPergunta("E qual é o seu nome");
   await campo("nome").fill(nome);
   await page.keyboard.press("Enter");
@@ -142,6 +143,12 @@ await passo("cidade: vazia é recusada; digitar filtra as cidades e o Enter comp
   await quiz.getByText("Informe a cidade").waitFor({ timeout: 2000 });
   esperar((await quiz.getByRole("button", { name: "Uberaba", exact: true }).count()) === 0, "os botões de cidade continuam na tela");
   esperar((await quiz.getByText("abrem primeiro").count()) === 0, "a frase das cidades que abrem primeiro continua na tela");
+  /* cidade que não existe não passa */
+  await campo("cidade").fill("Cidadezinha Inventada");
+  await page.keyboard.press("Enter");
+  await quiz.getByText("Cidade não encontrada").waitFor({ timeout: 2000 });
+  await naPergunta("Em que cidade fica a maioria das lojas");
+  await campo("cidade").fill("");
   await campo("cidade").pressSequentially("uberl");
   await opcoes.first().waitFor({ timeout: 4000 });
   const nomes = await opcoes.allTextContents();
@@ -172,9 +179,13 @@ await passo("cidade: sem acento também acha, o Esc fecha só a lista e o clique
   await naPergunta("Como você divulga as ofertas hoje");
 });
 
-await passo("várias escolhas: A e B marcam, Continuar segue", async () => {
+await passo("várias escolhas: sem marcar não passa; A e B marcam, Continuar segue", async () => {
   const rotulos = await quiz.getByRole("checkbox").allTextContents();
   esperar(rotulos.length === 8 && rotulos.some((t) => t.includes("Google")) && rotulos.some((t) => t.includes("Outros")), `opções: ${rotulos}`);
+  esperar((await quiz.getByText("Opcional").count()) === 0, "a pergunta ainda diz Opcional");
+  await botao("Continuar");
+  await quiz.getByText("Escolha ao menos uma opção").waitFor({ timeout: 2000 });
+  await naPergunta("Como você divulga as ofertas hoje");
   await page.keyboard.press("b");
   await page.keyboard.press("a");
   const marcadas = await quiz.getByRole("checkbox", { checked: true }).allTextContents();
@@ -371,7 +382,7 @@ if (c.nome !== "Carlos Menezes" || c.cargo !== "dono" || c.whatsapp !== "(34) 99
 const ana = doEmail(emailFormula)[0];
 if (!ana || ana.rede !== "Mercado Teste" || ana.cidade !== "Araguari - MG") falhar(`texto com fórmula não foi limpo: ${JSON.stringify(ana)}`);
 const marina = doEmail(emailFarmacia)[0];
-if (marina?.rede !== "Drogaria Vida" || marina.segmento !== "farmacia" || marina.lojas !== "6-20" || marina.cargo !== "marketing" || marina.divulgacao) falhar(`farmácia: ${JSON.stringify(marina)}`);
+if (marina?.rede !== "Drogaria Vida" || marina.segmento !== "farmacia" || marina.lojas !== "6-20" || marina.cargo !== "marketing" || lista(marina.divulgacao) !== "nao-divulga") falhar(`farmácia: ${JSON.stringify(marina)}`);
 if (doEmail(emailRobo).length) falhar("a armadilha deixou passar o robô");
 const bruno = doEmail(emailUtm)[0];
 if (bruno?.utm_source !== "representante" || bruno.utm_campaign !== "joao" || bruno.segmento !== "cosmeticos" || bruno.cargo !== "gerente") falhar(`origem (UTM) e respostas do Bruno: ${JSON.stringify(bruno)}`);

@@ -86,7 +86,7 @@ export type IdRecurso = "campanha" | "precos" | "desempenho" | "destaques" | "lo
 export const RECURSOS: Array<{ id: IdRecurso; titulo: string; texto: string; itens: string[] }> = [
   {
     id: "campanha",
-    titulo: "Uma semana de ofertas pronta em minutos",
+    titulo: "Ofertas da semana pronta em minutos!",
     texto: "O catálogo já vem com nome, embalagem e foto. Você só escolhe os produtos e põe o preço.",
     itens: ["Catálogo verificado pela nossa equipe, com foto", "Importe a planilha ou cole os códigos de barras", "Copie a campanha da semana passada e mude só o que precisar"],
   },

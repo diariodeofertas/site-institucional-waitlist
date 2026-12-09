@@ -10,7 +10,7 @@ import { cn } from "@/lib/format";
    nome inteiro de uma cidade, o Enter escolhe e segue para a próxima pergunta,
    como nos outros campos de texto. Quem digita o nome inteiro e toca em
    Continuar sem escolher também fica com o nome certo. Cidade fora da lista
-   continua valendo: o campo aceita qualquer texto. */
+   não passa: o quiz mostra o erro e pede uma cidade da lista. */
 
 const LISTA = "quiz-cidade-lista";
 

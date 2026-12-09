@@ -2,7 +2,8 @@
 
    A lista (conteudo/cidades.json, gerada por scripts/cidades.mjs a partir do
    IBGE) é um arquivo à parte, baixado só quando o quiz abre: não pesa na
-   página. Se ela não chegar, o campo continua aceitando o que a pessoa digitar. */
+   página. A pergunta só aceita uma cidade da lista; se a lista não chegar, o
+   campo aceita o que a pessoa digitar, para ninguém ficar preso no quiz. */
 
 export interface Cidade {
   nome: string;
@@ -32,18 +33,24 @@ export const chaveDe = (texto: string) =>
     .trim();
 
 let carregando: Promise<Cidade[]> | null = null;
+/** a lista, depois de baixada (para validar a resposta sem esperar) */
+let carregadas: Cidade[] | null = null;
+
+/** A lista, se já chegou; null enquanto baixa ou se falhou. */
+export const cidadesCarregadas = () => carregadas;
 
 /** Baixa a lista uma vez só. Falhou? Devolve vazio e tenta de novo na próxima chamada. */
 export function carregarCidades(): Promise<Cidade[]> {
   carregando ??= import("@/conteudo/cidades.json")
     .then(({ default: dados }) => {
       const regiao = new Set(dados.regiao);
-      return Object.entries(dados.ufs).flatMap(([uf, nomes]) =>
+      carregadas = Object.entries(dados.ufs).flatMap(([uf, nomes]) =>
         nomes.map((nome): Cidade => {
           const chave = chaveDe(nome);
           return { nome, uf, rotulo: `${nome} - ${uf}`, chave, chaveCompleta: `${chave} ${uf.toLowerCase()}`, perto: uf !== "MG" ? 2 : regiao.has(nome) ? 0 : 1 };
         }),
       );
+      return carregadas;
     })
     .catch(() => {
       carregando = null;
@@ -69,6 +76,18 @@ export function buscarCidades(cidades: readonly Cidade[], digitado: string, max 
     .sort((a, b) => a.nivel - b.nivel || a.c.perto - b.c.perto || a.c.chave.localeCompare(b.c.chave) || a.c.uf.localeCompare(b.c.uf))
     .slice(0, max)
     .map(({ c, nivel }) => ({ ...c, exata: nivel === 0 }));
+}
+
+/**
+ * A cidade da lista que o texto digitado nomeia por inteiro ("uberlandia",
+ * "Uberlândia - MG"). Nome que existe em mais de um estado sem o estado
+ * ("Bom Jesus") não resolve: a pessoa escolhe na lista.
+ */
+export function acharCidade(cidades: readonly Cidade[], digitado: string): Cidade | null {
+  const termo = chaveDe(digitado);
+  if (!termo) return null;
+  const exatas = cidades.filter((c) => c.chave === termo || c.chaveCompleta === termo);
+  return exatas.length === 1 ? exatas[0] : null;
 }
 
 /** "Uberlândia - MG" sem o estado, para usar no meio de uma frase */

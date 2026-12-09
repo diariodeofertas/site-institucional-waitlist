@@ -21,8 +21,8 @@ A inscrição é um quiz, uma pergunta por tela. Ele tem endereço próprio, `/p
 | 1 | Segmento da loja | escolha |
 | 2 | Nome da rede ou da loja | texto |
 | 3 | Quantas lojas a rede tem | escolha |
-| 4 | Cidade (completa com os municípios do IBGE enquanto a pessoa digita e grava "Cidade - UF"; texto fora da lista também vale) | texto |
-| 5 | Como divulga as ofertas hoje | várias, opcional |
+| 4 | Cidade (completa com os municípios do IBGE enquanto a pessoa digita e grava "Cidade - UF"; só aceita cidade da lista) | texto |
+| 5 | Como divulga as ofertas hoje (tem "Outros" e "Ainda não divulgo") | várias, obrigatória |
 | 6 | Nome de quem responde | texto |
 | 7 | Função na loja | escolha |
 | 8 | E-mail | e-mail |
@@ -106,4 +106,4 @@ ADMIN_SENHA=… node scripts/e2e-lista.mjs http://localhost:8788/   # o quiz no 
 
 ## LGPD
 
-O quiz pede só o necessário para o comercial chamar a loja no lançamento, e a pergunta de divulgação pode ser pulada. O site não tem política de privacidade publicada: inclua uma (revisada pelo jurídico) antes de abrir a lista ao público, com o link no rodapé e na última pergunta do quiz. Pedidos de exclusão chegam no e-mail de `EMPRESA` (`src/conteudo/site.ts`; confirme o endereço com o cliente). Para atender, apague a linha pela aba **Data** do Postgres no Railway.
+O quiz pede só o necessário para o comercial chamar a loja no lançamento, e nenhuma pergunta pode ser pulada. O site não tem política de privacidade publicada: inclua uma (revisada pelo jurídico) antes de abrir a lista ao público, com o link no rodapé e na última pergunta do quiz. Pedidos de exclusão chegam no e-mail de `EMPRESA` (`src/conteudo/site.ts`; confirme o endereço com o cliente). Para atender, apague a linha pela aba **Data** do Postgres no Railway.

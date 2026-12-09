@@ -36,7 +36,7 @@ O molde é o site institucional do Seja Seu Guia (`clientes/clayton-ari/demo/cla
 - Diga **"rede"** e **"loja"**, nunca "mercado" (o produto atende farmácia e cosméticos também). Quem compra é o **"cliente"** ou o **"consumidor"**.
 - Não prometa o que o produto não faz: o app não vende online e não tem GPS. O lançamento é em Uberlândia, sem data, e quem faz o pré-cadastro anuncia de graça nos primeiros 30 dias (`LANCAMENTO` em `src/conteudo/site.ts`: use a constante, não escreva a cidade nem os dias direto no texto). As outras cidades vêm depois, uma de cada vez, sem ordem prometida.
 - **O nome é "pré-cadastro"**, não "lista de espera" (troca do cliente em 07/12/2026). Botões: "Fazer pré-cadastro"; o último do quiz: "Concluir pré-cadastro". O cliente escreveu alguns textos com ponto de exclamação (título do painel, preços, confirmação): ficam como ele mandou.
-- A pergunta da cidade completa com os municípios do IBGE (`src/conteudo/cidades.json`, gerado por `node scripts/cidades.mjs`; não edite à mão) e grava "Cidade - UF". Não ponha botões de cidade de volta.
+- A pergunta da cidade completa com os municípios do IBGE (`src/conteudo/cidades.json`, gerado por `node scripts/cidades.mjs`; não edite à mão) e grava "Cidade - UF". Só aceita cidade da lista (pedido do cliente, 09/12/2026); se a lista não carregar, aceita o texto. Nenhuma pergunta do quiz é opcional. Não ponha botões de cidade de volta.
 - Português do Brasil, frases curtas, sem ponto de exclamação; botões dizem a ação.
 
 ## Lista de espera

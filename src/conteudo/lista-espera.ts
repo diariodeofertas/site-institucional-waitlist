@@ -1,5 +1,5 @@
 import { semFormula } from "@/lib/validar";
-import { MARCA, OUTROS_SEGMENTOS } from "./site";
+import { OUTROS_SEGMENTOS } from "./site";
 
 /* ---------------------------------------------------------------------------
    Quiz da lista de espera do lojista: as perguntas, na ordem, com textos e
@@ -85,10 +85,11 @@ interface Base {
 export type Pergunta =
   /** escolha única: avança sozinha ao escolher */
   | (Base & { tipo: "escolha"; opcoes: readonly Opcao[]; erro: string })
-  /** várias escolhas, com "Continuar" */
-  | (Base & { tipo: "varias"; opcoes: readonly Opcao[] })
-  /** `cidades`: completa com os municípios enquanto a pessoa digita (components/lista/CampoCidade.tsx) */
-  | (Base & { tipo: "texto"; placeholder: string; autoComplete: string; minimo: number; erro?: string; cidades?: boolean })
+  /** várias escolhas, com "Continuar"; `erro` (sem `opcional`) pede ao menos uma */
+  | (Base & { tipo: "varias"; opcoes: readonly Opcao[]; erro?: string })
+  /** `cidades`: completa com os municípios enquanto a pessoa digita (components/lista/CampoCidade.tsx)
+   *  e só aceita uma cidade da lista */
+  | (Base & { tipo: "texto"; placeholder: string; autoComplete: string; minimo: number; erro?: string; cidades?: boolean; erroCidade?: string })
   | (Base & { tipo: "email"; placeholder: string })
   | (Base & { tipo: "whatsapp"; placeholder: string; erro: string });
 
@@ -130,6 +131,7 @@ export const PERGUNTAS: Pergunta[] = [
     autoComplete: "address-level2",
     minimo: 2,
     erro: "Informe a cidade",
+    erroCidade: "Cidade não encontrada. Confira o nome e escolha uma cidade da lista",
     cidades: true,
   },
   {
@@ -137,8 +139,8 @@ export const PERGUNTAS: Pergunta[] = [
     tipo: "varias",
     titulo: "Como você divulga as ofertas hoje?",
     descricao: "Escolha quantas quiser.",
-    opcional: true,
     opcoes: DIVULGACAO,
+    erro: "Escolha ao menos uma opção para continuar",
   },
   {
     id: "nome",
@@ -160,7 +162,6 @@ export const PERGUNTAS: Pergunta[] = [
     id: "email",
     tipo: "email",
     titulo: "Qual é o seu e-mail?",
-    descricao: `É por ele que avisamos quando o ${MARCA} abrir na sua cidade.`,
     placeholder: "voce@sualoja.com.br",
   },
   {
